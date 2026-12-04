@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #FAF7F0;
+  color: #0F2342;
+}
+
+/* Subtle Ethiopian Tilet-inspired decorative stripe */
+.tilet-bar {
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    #0F2342 0px,
+    #0F2342 18px,
+    #C9A227 18px,
+    #C9A227 26px,
+    #6E1423 26px,
+    #6E1423 44px,
+    #C9A227 44px,
+    #C9A227 52px
+  );
+}
+
+.hero-pattern {
+  background-color: #0F2342;
+  background-image: radial-gradient(rgba(201, 162, 39, 0.14) 1px, transparent 1px),
+    radial-gradient(rgba(201, 162, 39, 0.08) 1px, #0F2342 1px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+.gold-shimmer {
+  background: linear-gradient(135deg, #D4AF37 0%, #F3D97E 48%, #B88E1B 100%);
+  background-size: 200% 200%;
+  animation: shimmerSweep 4s ease infinite;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: 0 10px 30px -8px rgba(201, 162, 39, 0.35);
+  }
+  50% {
+    box-shadow: 0 18px 42px -6px rgba(201, 162, 39, 0.65);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-float-slow {
+  animation: floatSlow 3.6s ease-in-out infinite;
+}
+
+.animate-glow-gold {
+  animation: glowPulse 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-float-slow,
+  .animate-glow-gold,
+  .gold-shimmer {
+    animation: none !important;
+  }
+}
