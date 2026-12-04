@@ -60,6 +60,7 @@ export async function GET() {
       sold_count: Number(l.sold_count || 0),
       pending_count: Number(l.pending_count || 0),
       revenue: Number(l.revenue || 0),
+      status: String(l.status),
       prizes: prizesRows
         .filter((p) => Number(p.lottery_id) === Number(l.id))
         .map((p) => ({ ...p, id: Number(p.id), lottery_id: Number(p.lottery_id) })),
@@ -74,6 +75,7 @@ export async function GET() {
       lottery_id: Number(o.lottery_id),
       ticket_count: Number(o.ticket_count),
       total_amount: Number(o.total_amount),
+      status: String(o.status),
       ticket_codes: ticketMap.get(Number(o.id)) || [],
     }));
 
