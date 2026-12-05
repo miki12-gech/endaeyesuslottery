@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { Download, Share2, CheckCircle2, Calendar, Ticket as TicketIcon } from 'lucide-react';
+import { Download, Share2, CheckCircle2, Calendar } from 'lucide-react';
 import { Ticket } from '@/lib/types';
 import { dict, Lang } from '@/lib/i18n';
 
@@ -87,10 +87,32 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
       ctx.stroke();
       ctx.restore();
 
-      // 5. Left Content: Org Name & Lottery Title
+      // 5. Left Content: Official Logo, Org Name & Lottery Title
+      let textStartX = 68;
+      const logoImg = new Image();
+      const logoLoaded = await new Promise<boolean>((resolve) => {
+        logoImg.onload = () => resolve(true);
+        logoImg.onerror = () => resolve(false);
+        logoImg.src = '/logo.jpg';
+      });
+      if (logoLoaded) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(96, 94, 28, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#C9A227';
+        ctx.stroke();
+        ctx.clip();
+        ctx.drawImage(logoImg, 70, 68, 52, 52);
+        ctx.restore();
+        textStartX = 138;
+      }
+
       ctx.fillStyle = '#E5C65C';
       ctx.font = 'bold 26px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText(orgName, 68, 108);
+      ctx.fillText(orgName, textStartX, 104);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 34px "Noto Sans Ethiopic", sans-serif';
@@ -198,8 +220,10 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
       <div className="p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="flex-1 w-full space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold tracking-wider text-gold-light uppercase flex items-center gap-1.5">
-              <TicketIcon className="w-4 h-4" />
+            <span className="text-xs font-bold tracking-wider text-gold-light uppercase flex items-center gap-2">
+              <span className="w-8 h-8 rounded-full bg-white p-0.5 border border-gold/70 shadow overflow-hidden shrink-0">
+                <img src="/logo.jpg" alt={orgName} className="w-full h-full object-contain rounded-full" />
+              </span>
               {orgName}
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
