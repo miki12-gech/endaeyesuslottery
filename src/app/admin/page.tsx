@@ -55,6 +55,7 @@ export default function AdminDashboardPage() {
   const [tab, setTab] = useState<Tab>('overview');
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState<string>('');
   const [toast, setToast] = useState<string>('');
 
@@ -185,7 +186,8 @@ export default function AdminDashboardPage() {
     try {
       const res = await fetch('/api/admin/dashboard');
       if (res.status === 401) {
-        router.push('/admin/login');
+        setRedirecting(true);
+        router.replace('/admin/login');
         return;
       }
       const json = await res.json();
@@ -606,7 +608,7 @@ export default function AdminDashboardPage() {
     showToast(`✅ Telegram Webhook ተገናኝቷል: ${json.webhookUrl}`);
   };
 
-  if (loading) {
+  if (loading || redirecting) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-parchment text-navy font-bold">
         በመጫን ላይ...
