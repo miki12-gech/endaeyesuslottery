@@ -1,3 +1,15 @@
+export interface ThemeConfig {
+  preset: 'default' | 'emerald' | 'crimson' | 'midnight' | 'custom';
+  primaryColor: string;
+  accentColor: string;
+  secondaryColor: string;
+  bgColor: string;
+  textColor: string;
+  ethiopicFont: 'noto-sans' | 'abyssinica' | 'noto-serif';
+  headingWeight: 'normal' | 'semibold' | 'bold' | 'extrabold';
+  fontSizeScale: 'sm' | 'md' | 'lg';
+}
+
 export interface SiteSettings {
   id: number;
   org_name: string;
@@ -10,6 +22,7 @@ export interface SiteSettings {
   telegram_support_username: string;
   telegram_admin_chat_id: string;
   location_text: string;
+  theme_config?: ThemeConfig;
   updated_at?: string;
 }
 

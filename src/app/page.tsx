@@ -33,7 +33,7 @@ export default async function HomePage() {
         sql`
           SELECT id, org_name, org_subtitle, hero_tagline, about_text,
                  support_phone_1, support_phone_2, telegram_channel_url,
-                 telegram_support_username, telegram_admin_chat_id, location_text
+                 telegram_support_username, telegram_admin_chat_id, location_text, theme_config
           FROM site_settings WHERE id = 1
         `,
         sql`

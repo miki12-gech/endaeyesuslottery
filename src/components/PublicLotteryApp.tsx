@@ -13,6 +13,7 @@ import {
   HeartHandshake,
 } from 'lucide-react';
 import { FaqItem, Lottery, PaymentAccount, SiteSettings } from '@/lib/types';
+import { normalizeThemeConfig } from '@/lib/theme';
 import { dict, Lang } from '@/lib/i18n';
 import Navbar from './Navbar';
 import CountdownTimer from './CountdownTimer';
@@ -41,12 +42,47 @@ export default function PublicLotteryApp({
   const t = dict[lang];
   const currentLottery = lotteries.find((l) => l.id === selectedLotteryId) || lotteries[0] || null;
 
+  const theme = normalizeThemeConfig(settings.theme_config);
+  const fontVar =
+    theme.ethiopicFont === 'abyssinica'
+      ? 'var(--font-abyssinica)'
+      : theme.ethiopicFont === 'noto-serif'
+      ? 'var(--font-ethiopic-serif)'
+      : 'var(--font-ethiopic)';
+  const scalePx = theme.fontSizeScale === 'sm' ? '14px' : theme.fontSizeScale === 'lg' ? '18px' : '16px';
+  const headingWeightClass =
+    theme.headingWeight === 'normal'
+      ? 'font-normal'
+      : theme.headingWeight === 'semibold'
+      ? 'font-semibold'
+      : theme.headingWeight === 'bold'
+      ? 'font-bold'
+      : 'font-extrabold';
+
+  const themeStyle = {
+    '--theme-primary': theme.primaryColor,
+    '--theme-primary-dark': theme.primaryColor,
+    '--theme-primary-light': theme.primaryColor,
+    '--theme-accent': theme.accentColor,
+    '--theme-accent-light': theme.accentColor,
+    '--theme-accent-dark': theme.accentColor,
+    '--theme-secondary': theme.secondaryColor,
+    '--theme-secondary-light': theme.secondaryColor,
+    '--theme-bg': theme.bgColor,
+    '--theme-text': theme.textColor,
+    '--theme-font': fontVar,
+    backgroundColor: theme.bgColor,
+    color: theme.textColor,
+    fontFamily: `${fontVar}, var(--font-latin), system-ui, sans-serif`,
+    fontSize: scalePx,
+  } as React.CSSProperties;
+
   const progressPct = currentLottery
     ? Math.min(100, Math.round(((currentLottery.sold_count || 0) / currentLottery.target_tickets) * 100))
     : 0;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div style={themeStyle} className="min-h-screen flex flex-col">
       <Navbar orgName={settings.org_name} lang={lang} setLang={setLang} />
 
       {/* HERO SECTION */}
@@ -75,7 +111,7 @@ export default function PublicLotteryApp({
           {currentLottery ? (
             <>
               <div className="space-y-3 max-w-3xl mx-auto">
-                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
+                <h1 className={`text-3xl sm:text-5xl ${headingWeightClass} tracking-tight leading-tight text-white`}>
                   {currentLottery.title}
                 </h1>
                 <p className="text-base sm:text-lg text-slate-200 leading-relaxed">

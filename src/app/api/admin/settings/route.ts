@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminAuthenticated, hashPassword } from '@/lib/auth';
 import { sql } from '@/lib/db';
+import { normalizeThemeConfig } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,12 @@ export async function PUT(req: NextRequest) {
 
     await sql`
       INSERT INTO site_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING
+    `;
+
+    const themeConfig = normalizeThemeConfig(body.theme_config);
+
+    await sql`
+      ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS theme_config JSONB NOT NULL DEFAULT '{}'::jsonb
     `;
 
     await sql`
@@ -26,6 +33,7 @@ export async function PUT(req: NextRequest) {
           telegram_support_username = ${String(body.telegram_support_username || '').trim().replace(/^@/, '')},
           telegram_admin_chat_id = ${String(body.telegram_admin_chat_id || '').trim()},
           location_text = ${String(body.location_text || '').trim()},
+          theme_config = ${JSON.stringify(themeConfig)}::jsonb,
           updated_at = NOW()
       WHERE id = 1
     `;
@@ -38,7 +46,7 @@ export async function PUT(req: NextRequest) {
     const updated = await sql`
       SELECT id, org_name, org_subtitle, hero_tagline, about_text,
              support_phone_1, support_phone_2, telegram_channel_url,
-             telegram_support_username, telegram_admin_chat_id, location_text
+             telegram_support_username, telegram_admin_chat_id, location_text, theme_config
       FROM site_settings WHERE id = 1
     `;
 

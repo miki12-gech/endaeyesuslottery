@@ -15,7 +15,7 @@ export async function GET() {
         sql`
           SELECT id, org_name, org_subtitle, hero_tagline, about_text,
                  support_phone_1, support_phone_2, telegram_channel_url,
-                 telegram_support_username, telegram_admin_chat_id, location_text, updated_at
+                 telegram_support_username, telegram_admin_chat_id, location_text, theme_config, updated_at
           FROM site_settings WHERE id = 1
         `,
         sql`

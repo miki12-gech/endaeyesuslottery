@@ -25,7 +25,8 @@ import {
   Send,
   X,
 } from 'lucide-react';
-import { FaqItem, Lottery, Order, PaymentAccount, Prize, SiteSettings } from '@/lib/types';
+import { FaqItem, Lottery, Order, PaymentAccount, Prize, SiteSettings, ThemeConfig } from '@/lib/types';
+import { DEFAULT_THEME, THEME_PRESETS, normalizeThemeConfig } from '@/lib/theme';
 
 type Tab = 'overview' | 'orders' | 'lotteries' | 'accounts' | 'faqs' | 'settings';
 
@@ -171,6 +172,7 @@ export default function AdminDashboardPage() {
     telegram_support_username: '',
     telegram_admin_chat_id: '',
     location_text: '',
+    theme_config: DEFAULT_THEME,
     new_password: '',
   });
   const [webhookBaseUrl, setWebhookBaseUrl] = useState('');
@@ -198,7 +200,11 @@ export default function AdminDashboardPage() {
       const dashboardData = json as DashboardData;
       setData(dashboardData);
       if (dashboardData.settings) {
-        setSettingsForm({ ...dashboardData.settings, new_password: '' });
+        setSettingsForm({
+          ...dashboardData.settings,
+          theme_config: normalizeThemeConfig(dashboardData.settings.theme_config),
+          new_password: '',
+        });
       }
       if (dashboardData.lotteries.length > 0) {
         setOfflineForm((prev) => ({
@@ -1662,6 +1668,166 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
+              {/* UI/UX Theme, Colors & Ethiopic Typography */}
+              {(() => {
+                const tc: ThemeConfig = normalizeThemeConfig(settingsForm.theme_config);
+                const updateTheme = (patch: Partial<ThemeConfig>) =>
+                  setSettingsForm((prev) => ({
+                    ...prev,
+                    theme_config: { ...normalizeThemeConfig(prev.theme_config), ...patch },
+                  }));
+                const previewFont =
+                  tc.ethiopicFont === 'abyssinica'
+                    ? 'var(--font-abyssinica)'
+                    : tc.ethiopicFont === 'noto-serif'
+                    ? 'var(--font-ethiopic-serif)'
+                    : 'var(--font-ethiopic)';
+
+                return (
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <div className="text-sm font-extrabold text-navy">🎨 የድረ-ገጹ ገጽታ፣ ቀለም እና ፊደል (UI/UX & Font)</div>
+                        <div className="text-xs text-slate-500">የአማርኛ/ትግርኛ ፊደል ዓይነት፣ ክብደት፣ መጠን እና ቀለሞችን ያስተካክሉ</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => updateTheme(DEFAULT_THEME)}
+                        className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 shrink-0"
+                      >
+                        ወደ ነባሪ መልስ (Default)
+                      </button>
+                    </div>
+
+                    {/* Presets */}
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1.5">ዝግጁ ገጽታዎች (Theme Presets)</label>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {(Object.keys(THEME_PRESETS) as Array<keyof typeof THEME_PRESETS>).map((key) => {
+                          const preset = THEME_PRESETS[key];
+                          const active = tc.preset === key;
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => updateTheme({ preset: key, ...preset.colors })}
+                              className={`p-2 rounded-xl border text-left transition ${
+                                active ? 'border-navy ring-2 ring-navy/20 bg-white' : 'border-slate-200 bg-white hover:border-slate-300'
+                              }`}
+                            >
+                              <div className="flex items-center gap-1 mb-1">
+                                <span className="w-3.5 h-3.5 rounded-full border" style={{ backgroundColor: preset.colors.primaryColor }} />
+                                <span className="w-3.5 h-3.5 rounded-full border" style={{ backgroundColor: preset.colors.accentColor }} />
+                                <span className="w-3.5 h-3.5 rounded-full border" style={{ backgroundColor: preset.colors.secondaryColor }} />
+                              </div>
+                              <div className="text-[11px] font-bold text-navy truncate">{preset.label}</div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Custom Colors */}
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                      {(
+                        [
+                          ['primaryColor', 'ዋና ቀለም'],
+                          ['accentColor', 'የወርቅ/አክሰንት'],
+                          ['secondaryColor', 'ሁለተኛ ቀለም'],
+                          ['bgColor', 'የገጽ ጀርባ'],
+                          ['textColor', 'የጽሑፍ ቀለም'],
+                        ] as const
+                      ).map(([field, label]) => (
+                        <label key={field} className="block text-[11px] font-bold text-slate-600">
+                          {label}
+                          <div className="mt-1 flex items-center gap-1.5 bg-white border rounded-lg p-1">
+                            <input
+                              type="color"
+                              value={tc[field]}
+                              onChange={(e) => updateTheme({ preset: 'custom', [field]: e.target.value })}
+                              className="w-7 h-7 rounded cursor-pointer border-0 p-0"
+                            />
+                            <span className="text-[10px] font-mono text-slate-500">{tc[field]}</span>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+
+                    {/* Typography Controls */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">የፊደል ዓይነት (Amharic / Tigrigna Font)</label>
+                        <select
+                          value={tc.ethiopicFont}
+                          onChange={(e) => updateTheme({ ethiopicFont: e.target.value as ThemeConfig['ethiopicFont'] })}
+                          className="w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold"
+                        >
+                          <option value="noto-sans">Noto Sans Ethiopic (ዘመናዊ — ነባሪ)</option>
+                          <option value="abyssinica">Abyssinica SIL (ባህላዊ የግዕዝ መጽሐፍ)</option>
+                          <option value="noto-serif">Noto Serif Ethiopic (ኦፊሴላዊ ሴሪፍ)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">የርዕስ ውፍረት (Boldness)</label>
+                        <select
+                          value={tc.headingWeight}
+                          onChange={(e) => updateTheme({ headingWeight: e.target.value as ThemeConfig['headingWeight'] })}
+                          className="w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold"
+                        >
+                          <option value="normal">መደበኛ (Normal)</option>
+                          <option value="semibold">መካከለኛ (SemiBold)</option>
+                          <option value="bold">ወፍራም (Bold)</option>
+                          <option value="extrabold">በጣም ወፍራም (ExtraBold — ነባሪ)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">የጽሑፍ መጠን (Text Size)</label>
+                        <select
+                          value={tc.fontSizeScale}
+                          onChange={(e) => updateTheme({ fontSizeScale: e.target.value as ThemeConfig['fontSizeScale'] })}
+                          className="w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold"
+                        >
+                          <option value="sm">ትንሽ (Small)</option>
+                          <option value="md">መካከለኛ (Medium — ነባሪ)</option>
+                          <option value="lg">ትልቅ (Large)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Live Preview */}
+                    <div
+                      className="rounded-xl p-4 border"
+                      style={{
+                        backgroundColor: tc.bgColor,
+                        color: tc.textColor,
+                        fontFamily: `${previewFont}, sans-serif`,
+                        fontSize: tc.fontSizeScale === 'sm' ? '14px' : tc.fontSizeScale === 'lg' ? '18px' : '16px',
+                      }}
+                    >
+                      <div className="text-[11px] uppercase tracking-wider opacity-70 mb-1">ቅድመ-ዕይታ (Live Preview)</div>
+                      <div
+                        style={{
+                          fontWeight:
+                            tc.headingWeight === 'normal'
+                              ? 400
+                              : tc.headingWeight === 'semibold'
+                              ? 600
+                              : tc.headingWeight === 'bold'
+                              ? 700
+                              : 800,
+                        }}
+                        className="text-lg"
+                      >
+                        እንዳ ኢየሱስ ግቢ ጉባኤ — በበረከት ይሳተፉ!
+                      </div>
+                      <div className="mt-2 inline-block px-3 py-1 rounded-lg text-xs font-bold text-white" style={{ backgroundColor: tc.primaryColor }}>
+                        የትኬት መግዣ ቁልፍ
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
               <button
                 type="submit"
                 className="px-6 py-3 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm shadow"
@@ -1833,6 +1999,166 @@ export default function AdminDashboardPage() {
               >
                 ሰርዝ
               </button>
+              {/* UI/UX Theme, Colors & Ethiopic Typography */}
+              {(() => {
+                const tc: ThemeConfig = normalizeThemeConfig(settingsForm.theme_config);
+                const updateTheme = (patch: Partial<ThemeConfig>) =>
+                  setSettingsForm((prev) => ({
+                    ...prev,
+                    theme_config: { ...normalizeThemeConfig(prev.theme_config), ...patch },
+                  }));
+                const previewFont =
+                  tc.ethiopicFont === 'abyssinica'
+                    ? 'var(--font-abyssinica)'
+                    : tc.ethiopicFont === 'noto-serif'
+                    ? 'var(--font-ethiopic-serif)'
+                    : 'var(--font-ethiopic)';
+
+                return (
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <div className="text-sm font-extrabold text-navy">🎨 የድረ-ገጹ ገጽታ፣ ቀለም እና ፊደል (UI/UX & Font)</div>
+                        <div className="text-xs text-slate-500">የአማርኛ/ትግርኛ ፊደል ዓይነት፣ ክብደት፣ መጠን እና ቀለሞችን ያስተካክሉ</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => updateTheme(DEFAULT_THEME)}
+                        className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 shrink-0"
+                      >
+                        ወደ ነባሪ መልስ (Default)
+                      </button>
+                    </div>
+
+                    {/* Presets */}
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1.5">ዝግጁ ገጽታዎች (Theme Presets)</label>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {(Object.keys(THEME_PRESETS) as Array<keyof typeof THEME_PRESETS>).map((key) => {
+                          const preset = THEME_PRESETS[key];
+                          const active = tc.preset === key;
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => updateTheme({ preset: key, ...preset.colors })}
+                              className={`p-2 rounded-xl border text-left transition ${
+                                active ? 'border-navy ring-2 ring-navy/20 bg-white' : 'border-slate-200 bg-white hover:border-slate-300'
+                              }`}
+                            >
+                              <div className="flex items-center gap-1 mb-1">
+                                <span className="w-3.5 h-3.5 rounded-full border" style={{ backgroundColor: preset.colors.primaryColor }} />
+                                <span className="w-3.5 h-3.5 rounded-full border" style={{ backgroundColor: preset.colors.accentColor }} />
+                                <span className="w-3.5 h-3.5 rounded-full border" style={{ backgroundColor: preset.colors.secondaryColor }} />
+                              </div>
+                              <div className="text-[11px] font-bold text-navy truncate">{preset.label}</div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Custom Colors */}
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                      {(
+                        [
+                          ['primaryColor', 'ዋና ቀለም'],
+                          ['accentColor', 'የወርቅ/አክሰንት'],
+                          ['secondaryColor', 'ሁለተኛ ቀለም'],
+                          ['bgColor', 'የገጽ ጀርባ'],
+                          ['textColor', 'የጽሑፍ ቀለም'],
+                        ] as const
+                      ).map(([field, label]) => (
+                        <label key={field} className="block text-[11px] font-bold text-slate-600">
+                          {label}
+                          <div className="mt-1 flex items-center gap-1.5 bg-white border rounded-lg p-1">
+                            <input
+                              type="color"
+                              value={tc[field]}
+                              onChange={(e) => updateTheme({ preset: 'custom', [field]: e.target.value })}
+                              className="w-7 h-7 rounded cursor-pointer border-0 p-0"
+                            />
+                            <span className="text-[10px] font-mono text-slate-500">{tc[field]}</span>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+
+                    {/* Typography Controls */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">የፊደል ዓይነት (Amharic / Tigrigna Font)</label>
+                        <select
+                          value={tc.ethiopicFont}
+                          onChange={(e) => updateTheme({ ethiopicFont: e.target.value as ThemeConfig['ethiopicFont'] })}
+                          className="w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold"
+                        >
+                          <option value="noto-sans">Noto Sans Ethiopic (ዘመናዊ — ነባሪ)</option>
+                          <option value="abyssinica">Abyssinica SIL (ባህላዊ የግዕዝ መጽሐፍ)</option>
+                          <option value="noto-serif">Noto Serif Ethiopic (ኦፊሴላዊ ሴሪፍ)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">የርዕስ ውፍረት (Boldness)</label>
+                        <select
+                          value={tc.headingWeight}
+                          onChange={(e) => updateTheme({ headingWeight: e.target.value as ThemeConfig['headingWeight'] })}
+                          className="w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold"
+                        >
+                          <option value="normal">መደበኛ (Normal)</option>
+                          <option value="semibold">መካከለኛ (SemiBold)</option>
+                          <option value="bold">ወፍራም (Bold)</option>
+                          <option value="extrabold">በጣም ወፍራም (ExtraBold — ነባሪ)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">የጽሑፍ መጠን (Text Size)</label>
+                        <select
+                          value={tc.fontSizeScale}
+                          onChange={(e) => updateTheme({ fontSizeScale: e.target.value as ThemeConfig['fontSizeScale'] })}
+                          className="w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold"
+                        >
+                          <option value="sm">ትንሽ (Small)</option>
+                          <option value="md">መካከለኛ (Medium — ነባሪ)</option>
+                          <option value="lg">ትልቅ (Large)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Live Preview */}
+                    <div
+                      className="rounded-xl p-4 border"
+                      style={{
+                        backgroundColor: tc.bgColor,
+                        color: tc.textColor,
+                        fontFamily: `${previewFont}, sans-serif`,
+                        fontSize: tc.fontSizeScale === 'sm' ? '14px' : tc.fontSizeScale === 'lg' ? '18px' : '16px',
+                      }}
+                    >
+                      <div className="text-[11px] uppercase tracking-wider opacity-70 mb-1">ቅድመ-ዕይታ (Live Preview)</div>
+                      <div
+                        style={{
+                          fontWeight:
+                            tc.headingWeight === 'normal'
+                              ? 400
+                              : tc.headingWeight === 'semibold'
+                              ? 600
+                              : tc.headingWeight === 'bold'
+                              ? 700
+                              : 800,
+                        }}
+                        className="text-lg"
+                      >
+                        እንዳ ኢየሱስ ግቢ ጉባኤ — በበረከት ይሳተፉ!
+                      </div>
+                      <div className="mt-2 inline-block px-3 py-1 rounded-lg text-xs font-bold text-white" style={{ backgroundColor: tc.primaryColor }}>
+                        የትኬት መግዣ ቁልፍ
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
               <button
                 type="submit"
                 disabled={savingLottery}

@@ -7,8 +7,9 @@ html {
 }
 
 body {
-  background-color: #FAF7F0;
-  color: #0F2342;
+  background-color: var(--theme-bg, #FAF7F0);
+  color: var(--theme-text, #0F2342);
+  font-family: var(--theme-font, var(--font-ethiopic)), var(--font-latin), system-ui, sans-serif;
 }
 
 /* Subtle Ethiopian Tilet-inspired decorative stripe */
@@ -28,15 +29,15 @@ body {
 }
 
 .hero-pattern {
-  background-color: #0F2342;
+  background-color: var(--theme-primary, #0F2342);
   background-image: radial-gradient(rgba(201, 162, 39, 0.14) 1px, transparent 1px),
-    radial-gradient(rgba(201, 162, 39, 0.08) 1px, #0F2342 1px);
+    radial-gradient(rgba(201, 162, 39, 0.08) 1px, var(--theme-primary, #0F2342) 1px);
   background-size: 28px 28px;
   background-position: 0 0, 14px 14px;
 }
 
 .gold-shimmer {
-  background: linear-gradient(135deg, #D4AF37 0%, #F3D97E 48%, #B88E1B 100%);
+  background: linear-gradient(135deg, var(--theme-accent, #D4AF37) 0%, #F3D97E 48%, var(--theme-accent, #B88E1B) 100%);
   background-size: 200% 200%;
   animation: shimmerSweep 4s ease infinite;
 }

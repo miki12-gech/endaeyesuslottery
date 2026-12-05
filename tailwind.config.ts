@@ -10,26 +10,26 @@ const config: Config = {
     extend: {
       colors: {
         navy: {
-          DEFAULT: "#0F2342",
-          dark: "#09172B",
-          light: "#1C3966",
+          DEFAULT: "var(--theme-primary, #0F2342)",
+          dark: "var(--theme-primary-dark, #09172B)",
+          light: "var(--theme-primary-light, #1C3966)",
         },
         gold: {
-          DEFAULT: "#C9A227",
-          light: "#E5C65C",
-          dark: "#9F7B14",
+          DEFAULT: "var(--theme-accent, #C9A227)",
+          light: "var(--theme-accent-light, #E5C65C)",
+          dark: "var(--theme-accent-dark, #9F7B14)",
         },
         burgundy: {
-          DEFAULT: "#6E1423",
-          light: "#8F1D30",
+          DEFAULT: "var(--theme-secondary, #6E1423)",
+          light: "var(--theme-secondary-light, #8F1D30)",
         },
         parchment: {
-          DEFAULT: "#FAF7F0",
+          DEFAULT: "var(--theme-bg, #FAF7F0)",
           dark: "#F1EADB",
         },
       },
       fontFamily: {
-        sans: ["var(--font-ethiopic)", "var(--font-latin)", "system-ui", "sans-serif"],
+        sans: ["var(--theme-font, var(--font-ethiopic))", "var(--font-latin)", "system-ui", "sans-serif"],
       },
     },
   },

@@ -29,6 +29,7 @@ async function init() {
       telegram_admin_chat_id TEXT NOT NULL DEFAULT '',
       location_text TEXT NOT NULL DEFAULT 'መቐለ ዩኒቨርሲቲ፣ እንዳ ኢየሱስ ካምፓስ',
       admin_password_hash TEXT,
+      theme_config JSONB NOT NULL DEFAULT '{}'::jsonb,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `;
