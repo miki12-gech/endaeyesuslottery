@@ -19,6 +19,10 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: 'እንዳ ኢየሱስ ግቢ ጉባኤ — የበረከት ሎተሪ',
   description: 'በበረከት ይሳተፉ — የእንዳ ኢየሱስ ግቢ ጉባኤ ኦፊሴላዊ የዲጂታል ሎተሪ እና ትኬት ማረጋገጫ ገጽ',
+  icons: {
+    icon: '/logo.jpg',
+    apple: '/logo.jpg',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ShieldCheck, Ticket, Menu, X } from 'lucide-react';
+import { ShieldCheck, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { dict, Lang } from '@/lib/i18n';
 
@@ -19,8 +19,8 @@ export default function Navbar({ orgName, lang, setLang }: NavbarProps) {
     <header className="sticky top-0 z-40 bg-navy/95 backdrop-blur border-b border-gold/25 text-white shadow-md">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-10 h-10 rounded-xl gold-shimmer flex items-center justify-center text-navy shadow-md group-hover:scale-105 transition">
-            <Ticket className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-full bg-white p-0.5 border border-gold/70 shadow-md overflow-hidden group-hover:scale-105 transition shrink-0">
+            <img src="/logo.jpg" alt={orgName} className="w-full h-full object-contain rounded-full" />
           </div>
           <div className="leading-tight">
             <div className="font-bold text-sm sm:text-base tracking-tight text-white">{orgName}</div>
