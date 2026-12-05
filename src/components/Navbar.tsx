@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ShieldCheck, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { dict, Lang } from '@/lib/i18n';
 
@@ -50,14 +50,6 @@ export default function Navbar({ orgName, lang, setLang }: NavbarProps) {
             ))}
           </div>
 
-          <Link
-            href="/admin"
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-gold/40 text-gold-light hover:bg-gold hover:text-navy transition"
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            {t.adminLink}
-          </Link>
-
           <button
             onClick={() => setOpen(!open)}
             className="md:hidden p-2 rounded-lg text-slate-200 hover:bg-navy-light"
@@ -74,10 +66,6 @@ export default function Navbar({ orgName, lang, setLang }: NavbarProps) {
           <a href="#buy" onClick={() => setOpen(false)} className="py-1.5 text-slate-200 hover:text-gold-light">{t.navBuy}</a>
           <a href="#verify" onClick={() => setOpen(false)} className="py-1.5 text-slate-200 hover:text-gold-light">{t.navVerify}</a>
           <a href="#faq" onClick={() => setOpen(false)} className="py-1.5 text-slate-200 hover:text-gold-light">{t.navFaq}</a>
-          <Link href="/admin" onClick={() => setOpen(false)} className="py-1.5 text-gold-light font-semibold flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4" />
-            {t.adminLink}
-          </Link>
         </div>
       )}
     </header>
