@@ -675,8 +675,8 @@ export default function AdminDashboardPage() {
       <header className="bg-navy text-white border-b border-gold/30 sticky top-0 z-30 shadow">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl gold-shimmer text-navy font-extrabold flex items-center justify-center">
-              EE
+            <div className="w-10 h-10 rounded-full bg-white p-0.5 border border-gold/70 shadow overflow-hidden shrink-0">
+              <img src="/logo.jpg" alt={data.settings.org_name} className="w-full h-full object-contain rounded-full" />
             </div>
             <div>
               <div className="font-bold text-sm sm:text-base">{data.settings.org_name}</div>

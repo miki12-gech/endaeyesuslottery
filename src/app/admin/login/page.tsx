@@ -3,7 +3,7 @@
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldCheck, Lock, ArrowLeft } from 'lucide-react';
+import { Lock, ArrowLeft } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -41,8 +41,8 @@ export default function AdminLoginPage() {
         <div className="tilet-bar" />
         <div className="p-8 space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-14 h-14 mx-auto rounded-2xl gold-shimmer text-navy flex items-center justify-center shadow-lg">
-              <ShieldCheck className="w-7 h-7" />
+            <div className="w-16 h-16 mx-auto rounded-full bg-white p-1 border-2 border-gold shadow-lg overflow-hidden">
+              <img src="/logo.jpg" alt="እንዳ ኢየሱስ ግቢ ጉባኤ" className="w-full h-full object-contain rounded-full" />
             </div>
             <h1 className="text-2xl font-extrabold text-navy">የአድሚን መግቢያ</h1>
             <p className="text-xs text-slate-500">እንዳ ኢየሱስ ግቢ ጉባኤ — የሎተሪ ማስተዳደሪያ ገጽ</p>
