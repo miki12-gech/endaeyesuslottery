@@ -53,6 +53,8 @@ export interface Lottery {
   subtitle: string;
   description: string;
   ticket_prefix: string;
+  start_number?: number | null;
+  end_number?: number | null;
   ticket_price: number;
   target_tickets: number;
   draw_date: string;

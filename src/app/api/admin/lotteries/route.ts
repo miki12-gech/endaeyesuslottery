@@ -14,11 +14,21 @@ export async function POST(req: NextRequest) {
 
     const subtitle = String(body.subtitle || '').trim();
     const description = String(body.description || '').trim();
-    const ticketPrefix =
-      String(body.ticket_prefix || 'EE')
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, '')
-        .slice(0, 8) || 'EE';
+    const ticketPrefix = String(body.ticket_prefix ?? '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 8);
+    const startNumber =
+      body.start_number !== '' && body.start_number !== null && body.start_number !== undefined
+        ? Math.max(0, Math.floor(Number(body.start_number)))
+        : null;
+    const endNumber =
+      body.end_number !== '' && body.end_number !== null && body.end_number !== undefined
+        ? Math.max(0, Math.floor(Number(body.end_number)))
+        : null;
+    if (startNumber !== null && endNumber !== null && endNumber < startNumber) {
+      return NextResponse.json({ error: 'የመጨረሻ ቁጥር ከመጀመሪያው ቁጥር ማነስ የለበትም።' }, { status: 400 });
+    }
     const ticketPrice = Math.max(1, Number(body.ticket_price || 100));
     const targetTickets = Math.max(1, Number(body.target_tickets || 1000));
     const drawDate = body.draw_date ? new Date(body.draw_date).toISOString() : new Date(Date.now() + 30 * 86400000).toISOString();
@@ -33,12 +43,12 @@ export async function POST(req: NextRequest) {
 
     const rows = await sql`
       INSERT INTO lotteries (
-        title, subtitle, description, ticket_prefix, ticket_price, target_tickets,
-        draw_date, draw_location, livestream_url, status, is_featured
+        title, subtitle, description, ticket_prefix, start_number, end_number, next_number,
+        ticket_price, target_tickets, draw_date, draw_location, livestream_url, status, is_featured
       )
       VALUES (
-        ${title}, ${subtitle}, ${description}, ${ticketPrefix}, ${ticketPrice}, ${targetTickets},
-        ${drawDate}, ${drawLocation}, ${livestreamUrl}, ${status}, ${isFeatured}
+        ${title}, ${subtitle}, ${description}, ${ticketPrefix}, ${startNumber}, ${endNumber}, ${startNumber},
+        ${ticketPrice}, ${targetTickets}, ${drawDate}, ${drawLocation}, ${livestreamUrl}, ${status}, ${isFeatured}
       )
       RETURNING *
     `;
@@ -63,11 +73,21 @@ export async function PUT(req: NextRequest) {
 
     const subtitle = String(body.subtitle || '').trim();
     const description = String(body.description || '').trim();
-    const ticketPrefix =
-      String(body.ticket_prefix || 'EE')
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, '')
-        .slice(0, 8) || 'EE';
+    const ticketPrefix = String(body.ticket_prefix ?? '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 8);
+    const startNumber =
+      body.start_number !== '' && body.start_number !== null && body.start_number !== undefined
+        ? Math.max(0, Math.floor(Number(body.start_number)))
+        : null;
+    const endNumber =
+      body.end_number !== '' && body.end_number !== null && body.end_number !== undefined
+        ? Math.max(0, Math.floor(Number(body.end_number)))
+        : null;
+    if (startNumber !== null && endNumber !== null && endNumber < startNumber) {
+      return NextResponse.json({ error: 'የመጨረሻ ቁጥር ከመጀመሪያው ቁጥር ማነስ የለበትም።' }, { status: 400 });
+    }
     const ticketPrice = Math.max(1, Number(body.ticket_price || 100));
     const targetTickets = Math.max(1, Number(body.target_tickets || 1000));
     const drawDate = body.draw_date ? new Date(body.draw_date).toISOString() : new Date().toISOString();
@@ -86,6 +106,12 @@ export async function PUT(req: NextRequest) {
           subtitle = ${subtitle},
           description = ${description},
           ticket_prefix = ${ticketPrefix},
+          start_number = ${startNumber},
+          end_number = ${endNumber},
+          next_number = CASE
+            WHEN next_number IS NULL THEN ${startNumber}
+            ELSE next_number
+          END,
           ticket_price = ${ticketPrice},
           target_tickets = ${targetTickets},
           draw_date = ${drawDate},

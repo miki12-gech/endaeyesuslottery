@@ -40,7 +40,10 @@ async function init() {
       title TEXT NOT NULL,
       subtitle TEXT NOT NULL DEFAULT '',
       description TEXT NOT NULL DEFAULT '',
-      ticket_prefix TEXT NOT NULL DEFAULT 'EE',
+      ticket_prefix TEXT NOT NULL DEFAULT '',
+      start_number INTEGER,
+      end_number INTEGER,
+      next_number INTEGER,
       ticket_price INTEGER NOT NULL DEFAULT 100 CHECK (ticket_price > 0),
       target_tickets INTEGER NOT NULL DEFAULT 5000 CHECK (target_tickets > 0),
       draw_date TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '30 days'),
@@ -119,10 +122,11 @@ async function init() {
       id BIGSERIAL PRIMARY KEY,
       lottery_id BIGINT NOT NULL REFERENCES lotteries(id) ON DELETE CASCADE,
       order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-      ticket_code TEXT NOT NULL UNIQUE,
+      ticket_code TEXT NOT NULL,
       buyer_name TEXT NOT NULL,
       phone TEXT NOT NULL,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (lottery_id, ticket_code)
     )
   `;
 

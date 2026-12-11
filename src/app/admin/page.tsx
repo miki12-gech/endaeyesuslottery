@@ -82,7 +82,9 @@ export default function AdminDashboardPage() {
     title: '',
     subtitle: '',
     description: '',
-    ticket_prefix: 'EE26',
+    ticket_prefix: '',
+    start_number: '',
+    end_number: '',
     ticket_price: 100,
     target_tickets: 5000,
     draw_date: toDatetimeLocal(new Date(Date.now() + 30 * 86400000).toISOString()),
@@ -284,7 +286,9 @@ export default function AdminDashboardPage() {
       title: '',
       subtitle: '',
       description: '',
-      ticket_prefix: 'EE' + String(new Date().getFullYear()).slice(-2),
+      ticket_prefix: '',
+      start_number: '',
+      end_number: '',
       ticket_price: 100,
       target_tickets: 5000,
       draw_date: toDatetimeLocal(new Date(Date.now() + 30 * 86400000).toISOString()),
@@ -302,7 +306,9 @@ export default function AdminDashboardPage() {
       title: lot.title,
       subtitle: lot.subtitle || '',
       description: lot.description || '',
-      ticket_prefix: lot.ticket_prefix || 'EE',
+      ticket_prefix: lot.ticket_prefix || '',
+      start_number: lot.start_number !== null && lot.start_number !== undefined ? String(lot.start_number) : '',
+      end_number: lot.end_number !== null && lot.end_number !== undefined ? String(lot.end_number) : '',
       ticket_price: lot.ticket_price,
       target_tickets: lot.target_tickets,
       draw_date: toDatetimeLocal(lot.draw_date),
@@ -1055,7 +1061,12 @@ export default function AdminDashboardPage() {
                             ★ ዋና (Featured)
                           </span>
                         )}
-                        <span className="font-mono text-xs text-slate-500">Prefix: {lot.ticket_prefix}</span>
+                        <span className="font-mono text-xs text-slate-500">
+                          Prefix: {lot.ticket_prefix || 'የለም'}
+                          {lot.start_number !== null && lot.start_number !== undefined
+                            ? ` (${lot.start_number}-${lot.end_number ?? '∞'})`
+                            : ''}
+                        </span>
                       </div>
                       <h3 className="text-lg font-extrabold text-navy mt-1.5">{lot.title}</h3>
                       <p className="text-xs text-slate-500 mt-0.5">{lot.subtitle}</p>
@@ -1908,13 +1919,40 @@ export default function AdminDashboardPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">የትኬት ኮድ ቅድመ-ቅጥያ (Prefix)</label>
+                <label className="block text-xs font-bold text-slate-600 mb-1">
+                  የትኬት ኮድ ቅድመ-ቅጥያ (Prefix — አማራጭ)
+                </label>
                 <input
-                  required
                   value={lotteryForm.ticket_prefix}
                   onChange={(e) => setLotteryForm({ ...lotteryForm, ticket_prefix: e.target.value })}
-                  placeholder="EE26"
+                  placeholder="ባዶ ከሆነ ቁጥር ብቻ (1000, 1001...)"
                   className="w-full px-3.5 py-2.5 rounded-xl border font-mono uppercase"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">
+                  የመጀመሪያ ትኬት ቁጥር (Start — አማራጭ)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={lotteryForm.start_number}
+                  onChange={(e) => setLotteryForm({ ...lotteryForm, start_number: e.target.value })}
+                  placeholder="ለምሳሌ: 1000"
+                  className="w-full px-3.5 py-2.5 rounded-xl border font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">
+                  የመጨረሻ ትኬት ቁጥር (End — አማራጭ)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={lotteryForm.end_number}
+                  onChange={(e) => setLotteryForm({ ...lotteryForm, end_number: e.target.value })}
+                  placeholder="ለምሳሌ: 1500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border font-mono"
                 />
               </div>
               <div>

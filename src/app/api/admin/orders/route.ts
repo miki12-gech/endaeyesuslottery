@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminAuthenticated } from '@/lib/auth';
 import { sql, normalizeEthiopianPhone } from '@/lib/db';
+import { issueTicketsForOrder } from '@/lib/order-actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,10 +26,6 @@ export async function POST(req: NextRequest) {
     }
 
     const totalAmount = ticketCount * Number(lotteryRows[0].ticket_price);
-    const prefix =
-      String(lotteryRows[0].ticket_prefix || 'EE')
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, '') || 'EE';
 
     const orderRows = await sql`
       INSERT INTO orders (
@@ -44,22 +41,23 @@ export async function POST(req: NextRequest) {
 
     const orderId = Number(orderRows[0].id);
 
-    const tickets = await sql`
-      INSERT INTO tickets (lottery_id, order_id, ticket_code, buyer_name, phone)
-      SELECT
-        ${lotteryId},
-        ${orderId},
-        ${prefix} || '-' || nextval('ticket_code_seq')::text,
-        ${buyerName},
-        ${phone}
-      FROM generate_series(1, ${ticketCount})
-      RETURNING ticket_code
-    `;
+    const issued = await issueTicketsForOrder({
+      lotteryId,
+      orderId,
+      buyerName,
+      phone,
+      ticketCount,
+    });
+
+    if (!issued.ok) {
+      await sql`DELETE FROM orders WHERE id = ${orderId}`;
+      return NextResponse.json({ error: issued.error }, { status: 400 });
+    }
 
     return NextResponse.json({
       success: true,
       orderId,
-      codes: tickets.map((t) => String(t.ticket_code)),
+      codes: issued.codes,
     });
   } catch (error) {
     console.error('POST /api/admin/orders error:', error);
