@@ -12,10 +12,10 @@ export async function GET(req: NextRequest) {
 
     const normalizedPhone = normalizeEthiopianPhone(query);
     if (normalizedPhone) {
-      const [tickets, orders] = await Promise.all([
+      const [ticketsRows, orders, prizesRows] = await Promise.all([
         sql`
           SELECT t.id, t.lottery_id, t.ticket_code, t.buyer_name, t.phone, t.created_at,
-                 l.title AS lottery_title, l.draw_date, l.draw_location
+                 l.title AS lottery_title, l.ticket_price, l.draw_date, l.draw_location
           FROM tickets t
           JOIN lotteries l ON l.id = t.lottery_id
           WHERE t.phone = ${normalizedPhone}
@@ -30,18 +30,36 @@ export async function GET(req: NextRequest) {
           ORDER BY o.id DESC
           LIMIT 20
         `,
+        sql`SELECT * FROM prizes ORDER BY sort_order ASC, id ASC`,
       ]);
+      const tickets = ticketsRows.map((t) => ({
+        ...t,
+        ticket_price: Number(t.ticket_price || 0),
+        prizes: prizesRows
+          .filter((p) => Number(p.lottery_id) === Number(t.lottery_id))
+          .map((p) => ({ ...p, id: Number(p.id), lottery_id: Number(p.lottery_id), winner_count: Number(p.winner_count) })),
+      }));
       return NextResponse.json({ tickets, orders });
     }
 
     const upperCode = query.toUpperCase();
-    const tickets = await sql`
-      SELECT t.id, t.lottery_id, t.ticket_code, t.buyer_name, t.phone, t.created_at,
-             l.title AS lottery_title, l.draw_date, l.draw_location
-      FROM tickets t
-      JOIN lotteries l ON l.id = t.lottery_id
-      WHERE UPPER(t.ticket_code) = ${upperCode}
-    `;
+    const [ticketsRows, prizesRows] = await Promise.all([
+      sql`
+        SELECT t.id, t.lottery_id, t.ticket_code, t.buyer_name, t.phone, t.created_at,
+               l.title AS lottery_title, l.ticket_price, l.draw_date, l.draw_location
+        FROM tickets t
+        JOIN lotteries l ON l.id = t.lottery_id
+        WHERE UPPER(t.ticket_code) = ${upperCode}
+      `,
+      sql`SELECT * FROM prizes ORDER BY sort_order ASC, id ASC`,
+    ]);
+    const tickets = ticketsRows.map((t) => ({
+      ...t,
+      ticket_price: Number(t.ticket_price || 0),
+      prizes: prizesRows
+        .filter((p) => Number(p.lottery_id) === Number(t.lottery_id))
+        .map((p) => ({ ...p, id: Number(p.id), lottery_id: Number(p.lottery_id), winner_count: Number(p.winner_count) })),
+    }));
     return NextResponse.json({ tickets, orders: [] });
   } catch (error) {
     console.error('GET /api/tickets/verify error:', error);

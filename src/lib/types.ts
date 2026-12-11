@@ -104,6 +104,8 @@ export interface Ticket {
   id?: number;
   lottery_id: number;
   lottery_title?: string;
+  ticket_price?: number;
+  prizes?: Prize[];
   draw_date?: string;
   draw_location?: string;
   order_id?: number;
