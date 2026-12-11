@@ -73,3 +73,12 @@ export function normalizeThemeConfig(raw: unknown): ThemeConfig {
     fontSizeScale: r.fontSizeScale && ['sm', 'md', 'lg'].includes(r.fontSizeScale) ? r.fontSizeScale : 'md',
   };
 }
+
+export function hexToRgbChannels(hex: string, fallback = '15 35 66'): string {
+  const clean = hex.replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return fallback;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `${r} ${g} ${b}`;
+}

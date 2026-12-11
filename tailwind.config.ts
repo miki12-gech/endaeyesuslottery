@@ -10,21 +10,21 @@ const config: Config = {
     extend: {
       colors: {
         navy: {
-          DEFAULT: "var(--theme-primary, #0F2342)",
-          dark: "var(--theme-primary-dark, #09172B)",
-          light: "var(--theme-primary-light, #1C3966)",
+          DEFAULT: "rgb(var(--theme-primary-rgb, 15 35 66) / <alpha-value>)",
+          dark: "rgb(var(--theme-primary-rgb, 9 23 43) / <alpha-value>)",
+          light: "rgb(var(--theme-primary-rgb, 28 57 102) / <alpha-value>)",
         },
         gold: {
-          DEFAULT: "var(--theme-accent, #C9A227)",
-          light: "var(--theme-accent-light, #E5C65C)",
-          dark: "var(--theme-accent-dark, #9F7B14)",
+          DEFAULT: "rgb(var(--theme-accent-rgb, 201 162 39) / <alpha-value>)",
+          light: "rgb(var(--theme-accent-rgb, 229 198 92) / <alpha-value>)",
+          dark: "rgb(var(--theme-accent-rgb, 159 123 20) / <alpha-value>)",
         },
         burgundy: {
-          DEFAULT: "var(--theme-secondary, #6E1423)",
-          light: "var(--theme-secondary-light, #8F1D30)",
+          DEFAULT: "rgb(var(--theme-secondary-rgb, 110 20 35) / <alpha-value>)",
+          light: "rgb(var(--theme-secondary-rgb, 143 29 48) / <alpha-value>)",
         },
         parchment: {
-          DEFAULT: "var(--theme-bg, #FAF7F0)",
+          DEFAULT: "rgb(var(--theme-bg-rgb, 250 247 240) / <alpha-value>)",
           dark: "#F1EADB",
         },
       },

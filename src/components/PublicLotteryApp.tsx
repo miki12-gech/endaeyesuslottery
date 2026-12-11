@@ -13,7 +13,7 @@ import {
   HeartHandshake,
 } from 'lucide-react';
 import { FaqItem, Lottery, PaymentAccount, SiteSettings } from '@/lib/types';
-import { normalizeThemeConfig } from '@/lib/theme';
+import { normalizeThemeConfig, hexToRgbChannels } from '@/lib/theme';
 import { dict, Lang } from '@/lib/i18n';
 import Navbar from './Navbar';
 import CountdownTimer from './CountdownTimer';
@@ -61,14 +61,13 @@ export default function PublicLotteryApp({
 
   const themeStyle = {
     '--theme-primary': theme.primaryColor,
-    '--theme-primary-dark': theme.primaryColor,
-    '--theme-primary-light': theme.primaryColor,
+    '--theme-primary-rgb': hexToRgbChannels(theme.primaryColor, '15 35 66'),
     '--theme-accent': theme.accentColor,
-    '--theme-accent-light': theme.accentColor,
-    '--theme-accent-dark': theme.accentColor,
+    '--theme-accent-rgb': hexToRgbChannels(theme.accentColor, '201 162 39'),
     '--theme-secondary': theme.secondaryColor,
-    '--theme-secondary-light': theme.secondaryColor,
+    '--theme-secondary-rgb': hexToRgbChannels(theme.secondaryColor, '110 20 35'),
     '--theme-bg': theme.bgColor,
+    '--theme-bg-rgb': hexToRgbChannels(theme.bgColor, '250 247 240'),
     '--theme-text': theme.textColor,
     '--theme-font': fontVar,
     backgroundColor: theme.bgColor,
