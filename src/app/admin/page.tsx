@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { FaqItem, Lottery, Order, PaymentAccount, Prize, SiteSettings, ThemeConfig } from '@/lib/types';
 import { DEFAULT_THEME, THEME_PRESETS, normalizeThemeConfig } from '@/lib/theme';
+import { formatEthiopianDate } from '@/lib/ethiopian-date';
 
 type Tab = 'overview' | 'orders' | 'lotteries' | 'accounts' | 'faqs' | 'settings';
 
@@ -1986,6 +1987,11 @@ export default function AdminDashboardPage() {
                   onChange={(e) => setLotteryForm({ ...lotteryForm, draw_date: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border"
                 />
+                {lotteryForm.draw_date && (
+                  <div className="text-[11px] font-bold text-gold-dark mt-1">
+                    📅 የኢትዮጵያ ቀን: {formatEthiopianDate(lotteryForm.draw_date, true)}
+                  </div>
+                )}
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-600 mb-1">የዕጣ አወጣጥ ቦታ</label>

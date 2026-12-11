@@ -15,6 +15,7 @@ import {
 import { FaqItem, Lottery, PaymentAccount, SiteSettings } from '@/lib/types';
 import { normalizeThemeConfig, hexToRgbChannels } from '@/lib/theme';
 import { dict, Lang } from '@/lib/i18n';
+import { formatEthiopianDate } from '@/lib/ethiopian-date';
 import Navbar from './Navbar';
 import CountdownTimer from './CountdownTimer';
 import PurchaseForm from './PurchaseForm';
@@ -297,13 +298,7 @@ export default function PublicLotteryApp({
                   <div>
                     <div className="text-xs text-slate-300">{t.drawDateLabel}</div>
                     <div className="font-bold">
-                      {new Date(currentLottery.draw_date).toLocaleString('am-ET', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
+                      {formatEthiopianDate(currentLottery.draw_date, true)}
                     </div>
                   </div>
                 </div>

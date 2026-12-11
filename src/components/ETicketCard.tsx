@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import { Download, Share2, Trophy } from 'lucide-react';
 import { Ticket } from '@/lib/types';
 import { dict, Lang } from '@/lib/i18n';
+import { formatEthiopianDate } from '@/lib/ethiopian-date';
 
 interface ETicketCardProps {
   ticket: Ticket;
@@ -18,12 +19,33 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
       resolve(null);
       return;
     }
+    const resolvedSrc = src.startsWith('https://')
+      ? `/api/image-proxy?url=${encodeURIComponent(src)}`
+      : src;
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = src;
+    img.src = resolvedSrc;
   });
+}
+
+function drawImageContain(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+) {
+  const iw = img.naturalWidth || img.width || w;
+  const ih = img.naturalHeight || img.height || h;
+  const scale = Math.min(w / iw, h / ih);
+  const dw = iw * scale;
+  const dh = ih * scale;
+  const dx = x + (w - dw) / 2;
+  const dy = y + (h - dh) / 2;
+  ctx.drawImage(img, dx, dy, dw, dh);
 }
 
 export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps) {
@@ -54,13 +76,7 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
       .catch(console.error);
   }, [verifyUrl]);
 
-  const drawDateFormatted = ticket.draw_date
-    ? new Date(ticket.draw_date).toLocaleDateString('am-ET', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
-    : '';
+  const drawDateFormatted = formatEthiopianDate(ticket.draw_date, false);
 
   const handleDownloadPng = async () => {
     setDownloading(true);
@@ -200,7 +216,7 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
           ctx.strokeStyle = 'rgba(201, 152, 46, 0.5)';
           ctx.lineWidth = 2;
           ctx.strokeRect(475, 145, 195, 150);
-          ctx.drawImage(mainImg, 478, 148, 189, 144);
+          drawImageContain(ctx, mainImg, 481, 151, 183, 138);
           ctx.restore();
         } else {
           ctx.fillStyle = '#0F2342';
@@ -251,7 +267,7 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
 
         const spImg = await loadImage(sp.image_url);
         if (spImg) {
-          ctx.drawImage(spImg, bx + 3, by + 3, 112, 86);
+          drawImageContain(ctx, spImg, bx + 5, by + 5, 108, 82);
         } else {
           ctx.textAlign = 'center';
           ctx.fillStyle = '#0F2342';
@@ -382,7 +398,7 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
                             src={mainPrize.image_url}
                             alt={mainPrize.title}
                             onError={() => setBrokenImgs((p) => ({ ...p, [mainPrize.id]: true }))}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain p-1"
                           />
                         ) : (
                           <Trophy className="w-10 h-10 text-[#C9982E]" />
@@ -418,7 +434,7 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
                               src={sp.image_url}
                               alt={sp.title}
                               onError={() => setBrokenImgs((p) => ({ ...p, [sp.id]: true }))}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-contain p-1"
                             />
                           ) : (
                             <span className="text-[10px] font-bold text-navy px-1 truncate">{sp.title}</span>
