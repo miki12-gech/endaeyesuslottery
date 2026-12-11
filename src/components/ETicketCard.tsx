@@ -68,9 +68,9 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
 
   useEffect(() => {
     QRCode.toDataURL(verifyUrl, {
-      width: 200,
+      width: 220,
       margin: 1,
-      color: { dark: '#0F2342', light: '#FFFFFF' },
+      color: { dark: '#6E1B1B', light: '#FFFFFF' },
     })
       .then(setQrDataUrl)
       .catch(console.error);
@@ -82,204 +82,190 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
     setDownloading(true);
     try {
       const canvas = canvasRef.current || document.createElement('canvas');
-      const W = 1280;
-      const H = 500;
+      const W = 1320;
+      const H = 480;
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      // 1. Matte Warm Cream Paper Background (matching physical ticket)
-      ctx.fillStyle = '#EAE6DD';
-      ctx.fillRect(0, 0, W, H);
-
-      // 2. Subtle Golden Floral/Petal Corner Accents (top-left & bottom-right)
-      ctx.save();
-      ctx.fillStyle = 'rgba(186, 148, 86, 0.38)';
-      const drawPetals = (cx: number, cy: number, flip: number) => {
-        for (let i = 0; i < 4; i++) {
-          ctx.beginPath();
-          ctx.ellipse(
-            cx + flip * (i * 14),
-            cy + flip * (i * 26),
-            34,
-            13,
-            -0.45 + i * 0.22,
-            0,
-            Math.PI * 2
-          );
-          ctx.fill();
-        }
-      };
-      drawPetals(14, 34, 1);
-      drawPetals(W - 14, H - 34, -1);
-      ctx.restore();
-
-      // 3. Vertical Dotted Burgundy Divider (at x = 450)
-      const divX = 450;
-      ctx.save();
-      ctx.fillStyle = '#7E2B2B';
-      for (let y = 16; y < H - 14; y += 22) {
-        ctx.fillRect(divX - 5, y, 10, 12);
+      // 1. Draw the uploaded burgundy scalloped ticket background
+      const bgImg = await loadImage('/ticket-bg.jpg');
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, W, H);
+      } else {
+        ctx.fillStyle = '#6E1B1B';
+        ctx.fillRect(0, 0, W, H);
       }
-      ctx.restore();
 
-      // ================= LEFT STUB =================
-      ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(30, 20, 10, 0.28)';
-      ctx.font = 'bold 30px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText(`ዋጋ : ${priceText}`, 227, 74);
-      ctx.fillStyle = '#C29A45';
-      ctx.fillText(`ዋጋ : ${priceText}`, 225, 72);
+      // ================= LEFT MAIN BODY (inside scalloped border, x = 58 .. 1010) =================
+      // Top Row: Logo + Org Name + Price Badge
+      const logoImg = await loadImage('/logo.jpg');
+      let headerX = 70;
+      if (logoImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(92, 66, 22, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#FDE68A';
+        ctx.stroke();
+        ctx.clip();
+        ctx.drawImage(logoImg, 72, 46, 40, 40);
+        ctx.restore();
+        headerX = 124;
+      }
 
-      // Stub Ticket Code
-      ctx.fillStyle = '#7E2B2B';
-      ctx.font = 'bold 34px "Noto Sans Ethiopic", monospace';
-      const stubCodeText = `ቁጥር ፥ ${ticket.ticket_code}`;
-      ctx.fillText(stubCodeText, 225, 146);
-      const stubCodeWidth = Math.min(340, ctx.measureText(stubCodeText).width);
-      ctx.fillRect(225 - stubCodeWidth / 2, 155, stubCodeWidth, 3);
-
-      // Buyer Name line
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#18181B';
-      ctx.font = 'bold 21px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText('ሙሉ ስም', 42, 226);
+      ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 22px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText(ticket.buyer_name.slice(0, 24), 150, 224);
-      ctx.strokeStyle = '#9CA3AF';
+      ctx.fillText(orgName, headerX, 74);
+
+      // Price pill on top-right of main area
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.beginPath();
+      ctx.roundRect(770, 44, 215, 38, 19);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
       ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(144, 234);
-      ctx.lineTo(410, 234);
       ctx.stroke();
-
-      // Phone line
-      ctx.fillStyle = '#18181B';
-      ctx.font = 'bold 21px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText('ስልክ ቁጥር', 42, 294);
-      ctx.font = 'bold 22px monospace';
-      ctx.fillText(ticket.phone, 154, 292);
-      ctx.beginPath();
-      ctx.moveTo(148, 302);
-      ctx.lineTo(410, 302);
-      ctx.stroke();
-
-      // Mission Footer on Stub
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#18181B';
-      ctx.font = 'bold 19px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText('ሙሉ ገቢው ለግቢ ጉባኤ', 225, 378);
-      ctx.fillText('መንፈሳዊ አገልግሎት የሚውል ይሆናል!', 225, 412);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 20px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText(`ዋጋ : ${priceText}`, 877, 70);
 
-      // ================= RIGHT MAIN BODY =================
-      const rightCenterX = 865;
-
-      // Org Name
+      // Dynamic Bold White Lottery Title
+      const mainCenterX = 530;
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#18181B';
-      ctx.font = 'bold 22px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText(orgName, rightCenterX, 46);
+      ctx.font = '900 42px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.fillText(lotteryTitle.slice(0, 32), mainCenterX + 2, 134);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(lotteryTitle.slice(0, 32), mainCenterX, 132);
 
-      // Big Bold Gold Dynamic Lottery Title with Dark Drop Shadow
-      const titleDisplay = lotteryTitle.slice(0, 30);
-      ctx.font = '900 50px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillStyle = '#3D2712';
-      ctx.fillText(titleDisplay, rightCenterX + 3, 110);
-      ctx.fillStyle = '#C29A45';
-      ctx.fillText(titleDisplay, rightCenterX, 107);
-
-      // Main Prize (1st Prize) on Left of Right Panel
+      // Center Prizes Showcase
       if (mainPrize) {
         const mainImg = await loadImage(mainPrize.image_url);
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(72, 158, 195, 148, 14);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
         if (mainImg) {
-          drawImageContain(ctx, mainImg, 475, 140, 215, 175);
+          drawImageContain(ctx, mainImg, 78, 164, 183, 136);
         } else {
-          ctx.fillStyle = '#C29A45';
-          ctx.font = 'bold 48px sans-serif';
-          ctx.fillText('🏆', 582, 235);
+          ctx.fillStyle = '#6E1B1B';
+          ctx.font = 'bold 42px sans-serif';
+          ctx.fillText('🏆', 170, 244);
         }
+        ctx.restore();
 
-        // 1st prize label below image
-        ctx.fillStyle = '#18181B';
-        ctx.font = 'bold 21px "Noto Sans Ethiopic", sans-serif';
-        ctx.fillText(mainPrize.rank_label || '1ኛ ዕጣ', 582, 344);
+        // 1st prize rank label
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 19px "Noto Sans Ethiopic", sans-serif';
+        ctx.fillText(mainPrize.rank_label || '1ኛ ዕጣ', 170, 330);
 
-        // Bulleted Specs / Description in Middle
+        // Specs / Description in Bold White
         ctx.textAlign = 'left';
-        ctx.fillStyle = '#18181B';
-        ctx.font = 'bold 21px "Noto Sans Ethiopic", sans-serif';
-        ctx.fillText(`♥ ${mainPrize.title.slice(0, 22)}`, 706, 176);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 20px "Noto Sans Ethiopic", sans-serif';
+        ctx.fillText(`★ ${mainPrize.title.slice(0, 24)}`, 286, 192);
 
         if (mainPrize.description) {
-          ctx.font = 'bold 18px "Noto Sans Ethiopic", sans-serif';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.font = 'bold 17px "Noto Sans Ethiopic", sans-serif';
           const parts = mainPrize.description
             .split(/[,•\n]+/)
             .map((s) => s.trim())
             .filter(Boolean)
             .slice(0, 4);
           parts.forEach((line, idx) => {
-            ctx.fillText(`♥ ${line.slice(0, 24)}`, 706, 212 + idx * 32);
+            ctx.fillText(`• ${line.slice(0, 25)}`, 286, 224 + idx * 28);
           });
         }
       }
 
-      // 2nd-5th Prizes 2x2 Grid on Right (clean rounded tiles)
+      // 2nd-5th Prizes Grid (on right of main panel, x = 620 .. 995)
       for (let i = 0; i < subPrizes.length; i++) {
         const sp = subPrizes[i];
         const col = i % 2;
         const row = Math.floor(i / 2);
-        const bx = 995 + col * 130;
-        const by = 132 + row * 124;
+        const bx = 635 + col * 175;
+        const by = 156 + row * 98;
 
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(bx, by, 155, 72, 10);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.fill();
         const spImg = await loadImage(sp.image_url);
         if (spImg) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.roundRect(bx, by, 114, 90, 12);
-          ctx.clip();
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(bx, by, 114, 90);
-          drawImageContain(ctx, spImg, bx + 2, by + 2, 110, 86);
-          ctx.restore();
+          drawImageContain(ctx, spImg, bx + 4, by + 4, 147, 64);
         } else {
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(bx, by, 114, 90);
           ctx.textAlign = 'center';
-          ctx.fillStyle = '#18181B';
+          ctx.fillStyle = '#6E1B1B';
           ctx.font = 'bold 13px "Noto Sans Ethiopic", sans-serif';
-          ctx.fillText(sp.title.slice(0, 12), bx + 57, by + 50);
+          ctx.fillText(sp.title.slice(0, 14), bx + 77, by + 42);
         }
+        ctx.restore();
 
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#18181B';
-        ctx.font = 'bold 16px "Noto Sans Ethiopic", sans-serif';
-        ctx.fillText(sp.rank_label, bx + 57, by + 111);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 15px "Noto Sans Ethiopic", sans-serif';
+        ctx.fillText(sp.rank_label, bx + 77, by + 91);
       }
 
-      // Bottom Row: Ticket Code + Draw Date + Compact QR
+      // Bottom Info Strip (Buyer Name, Phone, Ethiopian Draw Date)
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#7E2B2B';
-      ctx.font = 'bold 34px "Noto Sans Ethiopic", monospace';
-      const mainCodeText = `ቁጥር ፥ ${ticket.ticket_code}`;
-      ctx.fillText(mainCodeText, 485, 446);
-      const mainCodeW = Math.min(340, ctx.measureText(mainCodeText).width);
-      ctx.fillRect(485, 456, mainCodeW, 3);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 20px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText(`👤 ${ticket.buyer_name.slice(0, 22)}`, 72, 396);
+      ctx.font = 'bold 19px monospace';
+      ctx.fillText(`📞 ${ticket.phone}`, 380, 396);
 
       if (drawDateFormatted) {
-        ctx.fillStyle = '#18181B';
-        ctx.font = 'italic bold 21px "Noto Sans Ethiopic", sans-serif';
-        ctx.fillText(`${drawDateFormatted} ይወጣል /`, 795, 446);
+        ctx.font = 'bold 19px "Noto Sans Ethiopic", sans-serif';
+        ctx.fillText(`📅 ${drawDateFormatted} ይወጣል`, 640, 396);
       }
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.font = 'bold 15px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText('ሙሉ ገቢው ለግቢ ጉባኤ መንፈሳዊ አገልግሎት የሚውል ይሆናል!', 72, 430);
+
+      // ================= RIGHT STUB (to right of dashed line, x = 1055 .. 1270) =================
+      const stubCenterX = 1162;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 18px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText('ቁጥር ፥', stubCenterX, 118);
+
+      ctx.font = '900 34px monospace';
+      ctx.fillText(ticket.ticket_code, stubCenterX, 160);
+      const codeW = Math.min(180, ctx.measureText(ticket.ticket_code).width);
+      ctx.fillRect(stubCenterX - codeW / 2, 168, codeW, 3);
 
       if (qrDataUrl) {
         const qrImg = await loadImage(qrDataUrl);
         if (qrImg) {
           ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(1162, 392, 92, 92);
-          ctx.drawImage(qrImg, 1166, 396, 84, 84);
+          ctx.beginPath();
+          ctx.roundRect(stubCenterX - 64, 194, 128, 128, 12);
+          ctx.fill();
+          ctx.drawImage(qrImg, stubCenterX - 58, 200, 116, 116);
         }
       }
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 14px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText('ለማረጋገጥ ስካን ያድርጉ', stubCenterX, 348);
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.fillText('OFFICIAL E-TICKET', stubCenterX, 372);
 
       const link = document.createElement('a');
       link.download = `ticket-${ticket.ticket_code}.png`;
@@ -307,89 +293,62 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
 
   return (
     <div className="space-y-3">
-      {/* Physical-Ticket Exact Layout */}
-      <div className="rounded-xl overflow-hidden bg-[#EAE6DD] text-zinc-900 border border-[#C29A45]/40 shadow-xl relative">
-        {/* Corner petal accents */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 w-20 h-24 opacity-30 bg-gradient-to-br from-[#C29A45] to-transparent rounded-br-full"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-0 w-20 h-24 opacity-30 bg-gradient-to-tl from-[#C29A45] to-transparent rounded-tl-full"
-        />
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 relative z-10">
-          {/* LEFT STUB */}
-          <div className="lg:col-span-4 p-5 sm:p-6 flex flex-col justify-between gap-4 border-b-4 lg:border-b-0 lg:border-r-4 border-dotted border-[#7E2B2B]">
-            <div className="text-center space-y-2">
-              <div
-                className="text-lg sm:text-xl font-extrabold text-[#C29A45]"
-                style={{ textShadow: '1px 1px 0px rgba(30,20,10,0.22)' }}
-              >
+      {/* Burgundy Scalloped Ticket Card */}
+      <div
+        className="rounded-2xl overflow-hidden text-white shadow-2xl relative bg-[#6E1B1B]"
+        style={{
+          backgroundImage: "url('/ticket-bg.jpg')",
+          backgroundSize: '100% 100%',
+          backgroundPosition: 'center',
+        }}
+      >
+        <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* LEFT MAIN BODY */}
+          <div className="lg:col-span-9 space-y-4 sm:pr-4">
+            {/* Top Row: Logo + Org Name + Price */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2 font-bold text-sm sm:text-base text-white drop-shadow">
+                <span className="w-8 h-8 rounded-full bg-white p-0.5 border border-white/80 overflow-hidden shrink-0">
+                  <img src="/logo.jpg" alt={orgName} className="w-full h-full object-contain rounded-full" />
+                </span>
+                <span>{orgName}</span>
+              </div>
+              <span className="px-3.5 py-1 rounded-full bg-white/15 border border-white/60 text-white font-extrabold text-xs sm:text-sm">
                 ዋጋ : {priceText}
-              </div>
-              <div className="inline-block text-xl sm:text-2xl font-extrabold font-mono text-[#7E2B2B] border-b-2 border-[#7E2B2B] pb-0.5">
-                ቁጥር ፥ {ticket.ticket_code}
-              </div>
+              </span>
             </div>
 
-            <div className="space-y-3 text-sm">
-              <div className="flex items-baseline gap-2">
-                <span className="font-bold text-zinc-900 shrink-0">ሙሉ ስም</span>
-                <span className="flex-1 border-b border-zinc-400 font-bold text-zinc-900 pb-0.5 truncate">
-                  {ticket.buyer_name}
-                </span>
-              </div>
-              <div className="flex items-baseline gap-2">
-                <span className="font-bold text-zinc-900 shrink-0">ስልክ ቁጥር</span>
-                <span className="flex-1 border-b border-zinc-400 font-mono font-bold text-zinc-900 pb-0.5">
-                  {ticket.phone}
-                </span>
-              </div>
-            </div>
-
-            <p className="text-center text-xs font-bold text-zinc-900 leading-relaxed pt-1">
-              ሙሉ ገቢው ለግቢ ጉባኤ መንፈሳዊ አገልግሎት የሚውል ይሆናል!
-            </p>
-          </div>
-
-          {/* RIGHT MAIN BODY */}
-          <div className="lg:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4">
-            {/* Org & Dynamic Gold Lottery Title */}
-            <div className="text-center space-y-0.5">
-              <div className="text-xs sm:text-sm font-bold text-zinc-900">{orgName}</div>
-              <h4
-                className="text-2xl sm:text-4xl font-black text-[#C29A45] tracking-tight"
-                style={{ textShadow: '2px 2px 0px #3D2712' }}
-              >
-                {lotteryTitle}
-              </h4>
-            </div>
+            {/* Dynamic Bold White Lottery Title */}
+            <h4
+              className="text-center text-2xl sm:text-4xl font-black text-white tracking-tight"
+              style={{ textShadow: '0 2px 6px rgba(0,0,0,0.35)' }}
+            >
+              {lotteryTitle}
+            </h4>
 
             {/* Prizes Showcase */}
             {prizes.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
                 {mainPrize && (
                   <div className="sm:col-span-7 flex items-center gap-3">
-                    <div className="w-28 sm:w-36 shrink-0 text-center space-y-1">
-                      <div className="h-24 sm:h-28 flex items-center justify-center overflow-hidden">
+                    <div className="w-28 sm:w-32 shrink-0 text-center space-y-1">
+                      <div className="h-24 rounded-xl bg-white/95 border-2 border-white overflow-hidden flex items-center justify-center shadow">
                         {mainPrize.image_url && !mainPrize.image_url.includes('share.google') && !brokenImgs[mainPrize.id] ? (
                           <img
                             src={mainPrize.image_url}
                             alt={mainPrize.title}
                             onError={() => setBrokenImgs((p) => ({ ...p, [mainPrize.id]: true }))}
-                            className="w-full h-full object-contain"
+                            className="w-full h-full object-contain p-1"
                           />
                         ) : (
-                          <Trophy className="w-12 h-12 text-[#C29A45]" />
+                          <Trophy className="w-10 h-10 text-[#6E1B1B]" />
                         )}
                       </div>
-                      <div className="text-xs font-extrabold text-zinc-900">{mainPrize.rank_label}</div>
+                      <div className="text-xs font-extrabold text-white">{mainPrize.rank_label}</div>
                     </div>
 
-                    <div className="text-xs sm:text-sm space-y-1 text-zinc-900 font-bold min-w-0">
-                      <div className="font-extrabold truncate">♥ {mainPrize.title}</div>
+                    <div className="text-xs sm:text-sm space-y-1 text-white font-bold min-w-0">
+                      <div className="font-extrabold truncate">★ {mainPrize.title}</div>
                       {mainPrize.description &&
                         mainPrize.description
                           .split(/[,•\n]+/)
@@ -397,8 +356,8 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
                           .filter(Boolean)
                           .slice(0, 4)
                           .map((line, i) => (
-                            <div key={i} className="truncate">
-                              ♥ {line}
+                            <div key={i} className="truncate text-white/90">
+                              • {line}
                             </div>
                           ))}
                     </div>
@@ -409,7 +368,7 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
                   <div className="sm:col-span-5 grid grid-cols-2 gap-2">
                     {subPrizes.map((sp) => (
                       <div key={sp.id} className="text-center space-y-0.5">
-                        <div className="h-14 rounded-lg bg-white/80 overflow-hidden flex items-center justify-center shadow-sm">
+                        <div className="h-14 rounded-lg bg-white/95 border border-white overflow-hidden flex items-center justify-center shadow">
                           {sp.image_url && !sp.image_url.includes('share.google') && !brokenImgs[sp.id] ? (
                             <img
                               src={sp.image_url}
@@ -418,10 +377,10 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
                               className="w-full h-full object-contain p-0.5"
                             />
                           ) : (
-                            <span className="text-[10px] font-bold text-zinc-800 px-1 truncate">{sp.title}</span>
+                            <span className="text-[10px] font-bold text-[#6E1B1B] px-1 truncate">{sp.title}</span>
                           )}
                         </div>
-                        <div className="text-[11px] font-extrabold text-zinc-900">{sp.rank_label}</div>
+                        <div className="text-[11px] font-extrabold text-white">{sp.rank_label}</div>
                       </div>
                     ))}
                   </div>
@@ -429,26 +388,35 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
               </div>
             )}
 
-            {/* Bottom Row: Code + Ethiopian Draw Date + QR */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <div className="text-lg sm:text-xl font-extrabold font-mono text-[#7E2B2B] border-b-2 border-[#7E2B2B] pb-0.5">
-                ቁጥር ፥ {ticket.ticket_code}
-              </div>
+            {/* Buyer & Draw Date Footer */}
+            <div className="pt-2 border-t border-white/25 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-white">
+              <span>👤 {ticket.buyer_name}</span>
+              <span className="font-mono">📞 {ticket.phone}</span>
+              {drawDateFormatted && <span>📅 {drawDateFormatted} ይወጣል</span>}
+            </div>
+            <div className="text-[11px] font-bold text-white/85">
+              ሙሉ ገቢው ለግቢ ጉባኤ መንፈሳዊ አገልግሎት የሚውል ይሆናል!
+            </div>
+          </div>
 
-              {drawDateFormatted && (
-                <div className="text-xs sm:text-sm font-extrabold text-zinc-900 italic">
-                  {drawDateFormatted} ይወጣል /
-                </div>
-              )}
-
-              <div className="bg-white p-1 rounded border border-[#C29A45]/60 shadow-sm">
-                {qrDataUrl ? (
-                  <img src={qrDataUrl} alt={`QR ${ticket.ticket_code}`} className="w-14 h-14" />
-                ) : (
-                  <div className="w-14 h-14 bg-zinc-100 animate-pulse rounded" />
-                )}
+          {/* RIGHT STUB: Ticket Code + QR */}
+          <div className="lg:col-span-3 flex flex-col items-center justify-center gap-3 text-center pt-4 lg:pt-0 border-t-2 lg:border-t-0 border-dashed border-white/50 lg:pl-2">
+            <div>
+              <div className="text-xs font-extrabold text-white/90">ቁጥር ፥</div>
+              <div className="text-2xl sm:text-3xl font-black font-mono text-white border-b-2 border-white pb-0.5">
+                {ticket.ticket_code}
               </div>
             </div>
+
+            <div className="bg-white p-1.5 rounded-xl shadow-lg">
+              {qrDataUrl ? (
+                <img src={qrDataUrl} alt={`QR ${ticket.ticket_code}`} className="w-24 h-24" />
+              ) : (
+                <div className="w-24 h-24 bg-white/40 animate-pulse rounded" />
+              )}
+            </div>
+
+            <div className="text-[11px] font-extrabold text-white/90">ለማረጋገጥ ስካን ያድርጉ</div>
           </div>
         </div>
       </div>
