@@ -30,16 +30,15 @@ body {
 
 .hero-pattern {
   background-color: var(--theme-primary, #0F2342);
-  background-image: radial-gradient(rgba(201, 162, 39, 0.14) 1px, transparent 1px),
-    radial-gradient(rgba(201, 162, 39, 0.08) 1px, var(--theme-primary, #0F2342) 1px);
-  background-size: 28px 28px;
-  background-position: 0 0, 14px 14px;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(201, 162, 39, 0.16) 0%, transparent 58%),
+    radial-gradient(circle at 50% 100%, rgba(110, 20, 35, 0.25) 0%, transparent 55%),
+    radial-gradient(rgba(201, 162, 39, 0.1) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 26px 26px;
 }
 
 .gold-shimmer {
-  background: linear-gradient(135deg, var(--theme-accent, #D4AF37) 0%, #F3D97E 48%, var(--theme-accent, #B88E1B) 100%);
-  background-size: 200% 200%;
-  animation: shimmerSweep 4s ease infinite;
+  background: linear-gradient(135deg, var(--theme-accent, #D4AF37) 0%, #F0D278 52%, var(--theme-accent, #B88E1B) 100%);
 }
 
 @keyframes fadeUp {
@@ -84,15 +83,28 @@ body {
 }
 
 .animate-fade-up {
-  animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeUp 0.35s ease-out both;
 }
 
 .animate-float-slow {
-  animation: floatSlow 3.6s ease-in-out infinite;
+  /* static for clean, distraction-free display */
 }
 
 .animate-glow-gold {
-  animation: glowPulse 3.2s ease-in-out infinite;
+  box-shadow: 0 12px 30px -8px rgba(201, 162, 39, 0.32);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.prize-spotlight {
+  background: radial-gradient(circle at 50% 45%, rgba(201, 162, 39, 0.2) 0%, rgba(250, 247, 240, 0.9) 55%, #ffffff 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,6 @@
 -- Enda Eyesus Gibi Gubae Permanent Multi-Lottery CMS Schema (PostgreSQL / Neon)
 
-CREATE SEQUENCE IF NOT EXISTS ticket_code_seq START WITH 1001 INCREMENT BY 1;
+CREATE SEQUENCE IF NOT EXISTS ticket_code_seq START WITH 1500 INCREMENT BY 1;
 
 -- 1. Global Site Settings (100% editable by Admin)
 CREATE TABLE IF NOT EXISTS site_settings (

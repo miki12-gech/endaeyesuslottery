@@ -96,20 +96,20 @@ export default function PurchaseForm({
 
   return (
     <div className="bg-white rounded-3xl shadow-xl border border-gold/25 overflow-hidden">
-      <div className="bg-navy text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-[#9E2A2B] text-white px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-xl font-bold">{t.buyTitle}</h3>
-          <p className="text-xs sm:text-sm text-gold-light/90">{lottery.title}</p>
+          <h3 className="text-xl font-bold text-white">{t.buyTitle}</h3>
+          <p className="text-xs sm:text-sm text-white/90">{t.buySubtitle}</p>
         </div>
-        <div className="bg-white/10 border border-gold/40 rounded-2xl px-4 py-2 text-right">
-          <div className="text-[11px] text-slate-300">{t.ticketPrice}</div>
-          <div className="text-lg font-extrabold text-gold-light">
+        <div className="bg-white/15 border border-white/35 rounded-2xl px-4 py-2 text-right">
+          <div className="text-[11px] text-white/90">{t.ticketPrice}</div>
+          <div className="text-lg font-extrabold text-white">
             {lottery.ticket_price.toLocaleString()} {t.birr}
           </div>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-8">
+      <form onSubmit={handleSubmit} className="p-4 sm:p-8 space-y-7">
         {/* Step 1: Ticket Count */}
         <div className="space-y-3">
           <label className="block text-sm font-bold text-navy">{t.step1}</label>
@@ -234,6 +234,8 @@ export default function PurchaseForm({
               <label className="block text-xs font-semibold text-slate-600 mb-1.5">{t.phoneLabel} *</label>
               <input
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}

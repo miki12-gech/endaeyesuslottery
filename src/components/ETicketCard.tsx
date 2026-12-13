@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { Download, Share2, Trophy } from 'lucide-react';
+import { Download, Share2, Trophy, ShieldCheck } from 'lucide-react';
 import { Ticket } from '@/lib/types';
 import { dict, Lang } from '@/lib/i18n';
 import { formatEthiopianDate } from '@/lib/ethiopian-date';
+import { parsePrizeImages, splitPrizeSpecs } from '@/lib/prizes';
 
 interface ETicketCardProps {
   ticket: Ticket;
@@ -58,214 +59,238 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
   const prizes = ticket.prizes || [];
   const mainPrize = prizes[0] || null;
   const subPrizes = prizes.slice(1, 5);
-  const priceText = ticket.ticket_price ? `${ticket.ticket_price} ብር ብቻ` : 'የበረከት ትኬት';
+  const priceText = ticket.ticket_price ? `${ticket.ticket_price} ብር ብቻ` : '150 ብር ብቻ';
   const lotteryTitle = ticket.lottery_title || 'የምስራች ሎቶሪ';
 
-  const verifyUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}/verify?q=${encodeURIComponent(ticket.ticket_code)}`
-      : `https://endaeyesus.vercel.app/verify?q=${encodeURIComponent(ticket.ticket_code)}`;
+  const verifyUrl = (() => {
+    const base =
+      typeof window !== 'undefined' ? window.location.origin : 'https://endaeyesus.vercel.app';
+    const qs = new URLSearchParams({ q: ticket.ticket_code });
+    if (ticket.qr_sig) qs.set('sig', ticket.qr_sig);
+    return `${base}/verify?${qs.toString()}`;
+  })();
 
   useEffect(() => {
     QRCode.toDataURL(verifyUrl, {
-      width: 220,
+      width: 240,
       margin: 1,
-      color: { dark: '#6E1B1B', light: '#FFFFFF' },
+      color: { dark: '#1A1A1A', light: '#FFFFFF' },
     })
       .then(setQrDataUrl)
       .catch(console.error);
   }, [verifyUrl]);
 
   const drawDateFormatted = formatEthiopianDate(ticket.draw_date, false);
+  const mainBullets = mainPrize
+    ? [mainPrize.title, ...splitPrizeSpecs(mainPrize.description)].slice(0, 5)
+    : [];
 
   const handleDownloadPng = async () => {
     setDownloading(true);
     try {
       const canvas = canvasRef.current || document.createElement('canvas');
-      const W = 1320;
-      const H = 480;
+      const W = 1400;
+      const H = 520;
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      // 1. Draw the uploaded burgundy scalloped ticket background
-      const bgImg = await loadImage('/ticket-bg.jpg');
-      if (bgImg) {
-        ctx.drawImage(bgImg, 0, 0, W, H);
-      } else {
-        ctx.fillStyle = '#6E1B1B';
-        ctx.fillRect(0, 0, W, H);
-      }
-
-      // ================= LEFT MAIN BODY (inside scalloped border, x = 58 .. 1010) =================
-      // Top Row: Logo + Org Name + Price Badge
-      const logoImg = await loadImage('/logo.jpg');
-      let headerX = 70;
-      if (logoImg) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(92, 66, 22, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#FDE68A';
-        ctx.stroke();
-        ctx.clip();
-        ctx.drawImage(logoImg, 72, 46, 40, 40);
-        ctx.restore();
-        headerX = 124;
-      }
-
-      ctx.textAlign = 'left';
+      // 1. Crisp White Ticket Paper Background (matching public/ticket.jpg)
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 22px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText(orgName, headerX, 74);
+      ctx.fillRect(0, 0, W, H);
 
-      // Price pill on top-right of main area
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      // Subtle outer paper border
+      ctx.strokeStyle = '#D1D5DB';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, W - 2, H - 2);
+
+      // 2. Top Perforation Strip (dark/white alternating dashes matching ticket.jpg)
+      ctx.fillStyle = '#333333';
+      for (let x = 0; x < W; x += 48) {
+        ctx.fillRect(x, 0, 26, 12);
+      }
+
+      // Subtle warm beige corner leaf accents matching ticket.jpg edges
+      ctx.save();
+      ctx.fillStyle = 'rgba(210, 175, 130, 0.28)';
       ctx.beginPath();
-      ctx.roundRect(770, 44, 215, 38, 19);
+      ctx.ellipse(24, 95, 16, 44, -0.35, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 20px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText(`ዋጋ : ${priceText}`, 877, 70);
+      ctx.beginPath();
+      ctx.ellipse(26, 170, 14, 38, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(W - 22, H - 90, 18, 48, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(W - 30, H - 170, 14, 36, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
-      // Dynamic Bold White Lottery Title
-      const mainCenterX = 530;
-      ctx.textAlign = 'center';
-      ctx.font = '900 42px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-      ctx.fillText(lotteryTitle.slice(0, 32), mainCenterX + 2, 134);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(lotteryTitle.slice(0, 32), mainCenterX, 132);
-
-      // Center Prizes Showcase
-      if (mainPrize) {
-        const mainImg = await loadImage(mainPrize.image_url);
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(72, 158, 195, 148, 14);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.stroke();
-        if (mainImg) {
-          drawImageContain(ctx, mainImg, 78, 164, 183, 136);
-        } else {
-          ctx.fillStyle = '#6E1B1B';
-          ctx.font = 'bold 42px sans-serif';
-          ctx.fillText('🏆', 170, 244);
-        }
-        ctx.restore();
-
-        // 1st prize rank label
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 19px "Noto Sans Ethiopic", sans-serif';
-        ctx.fillText(mainPrize.rank_label || '1ኛ ዕጣ', 170, 330);
-
-        // Specs / Description in Bold White
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 20px "Noto Sans Ethiopic", sans-serif';
-        ctx.fillText(`★ ${mainPrize.title.slice(0, 24)}`, 286, 192);
-
-        if (mainPrize.description) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-          ctx.font = 'bold 17px "Noto Sans Ethiopic", sans-serif';
-          const parts = mainPrize.description
-            .split(/[,•\n]+/)
-            .map((s) => s.trim())
-            .filter(Boolean)
-            .slice(0, 4);
-          parts.forEach((line, idx) => {
-            ctx.fillText(`• ${line.slice(0, 25)}`, 286, 224 + idx * 28);
-          });
-        }
+      // 3. Vertical Crimson Dashed Divider Line between Left Stub and Main Ticket
+      ctx.fillStyle = '#B84A4A';
+      for (let y = 32; y < H - 22; y += 22) {
+        ctx.fillRect(496, y, 8, 12);
       }
 
-      // 2nd-5th Prizes Grid (on right of main panel, x = 620 .. 995)
+      // ================= LEFT STUB (x = 40 .. 475) =================
+      const stubCenterX = 258;
+
+      // Price in warm gold-ochre with dark brown offset shadow
+      ctx.textAlign = 'center';
+      ctx.font = '900 30px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillStyle = '#7A431D';
+      ctx.fillText(`ዋጋ : ${priceText}`, stubCenterX + 1.5, 96.5);
+      ctx.fillStyle = '#E2A84B';
+      ctx.fillText(`ዋጋ : ${priceText}`, stubCenterX, 95);
+
+      // Unique Ticket Code on Stub (Red, underlined)
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#9E2A2B';
+      ctx.font = '900 32px "Noto Sans Ethiopic", sans-serif';
+      const stubCodeLabel = `ቁጥር ፥  ${ticket.ticket_code}`;
+      ctx.fillText(stubCodeLabel, 108, 168);
+      const codeWidthStub = ctx.measureText(ticket.ticket_code).width;
+      ctx.fillRect(216, 176, Math.max(130, codeWidthStub + 16), 3.5);
+
+      // Full Name line
+      ctx.fillStyle = '#1E1E1E';
+      ctx.font = 'bold 21px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText('ሙሉ ስም', 48, 248);
+      ctx.strokeStyle = '#9CA3AF';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(155, 252);
+      ctx.lineTo(455, 252);
+      ctx.stroke();
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 21px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText(ticket.buyer_name.slice(0, 24), 162, 245);
+
+      // Phone line
+      ctx.fillStyle = '#1E1E1E';
+      ctx.font = 'bold 21px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText('ስልክ ቁጥር', 48, 318);
+      ctx.beginPath();
+      ctx.moveTo(155, 322);
+      ctx.lineTo(455, 322);
+      ctx.stroke();
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 22px monospace';
+      ctx.fillText(ticket.phone, 164, 315);
+
+      // Bottom-left purpose lines
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#1E1E1E';
+      ctx.font = 'bold 20px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText('ሙሉ ገቢው ለግቢ ጉባኤ', stubCenterX, 405);
+      ctx.fillText('መንፈሳዊ አገልግሎት የሚውል ይሆናል!', stubCenterX, 440);
+
+      // ================= RIGHT MAIN TICKET BODY (x = 530 .. 1370) =================
+      const mainCenterX = 950;
+
+      // Org Name
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#1E1E1E';
+      ctx.font = '900 24px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText(orgName, mainCenterX, 68);
+
+      // Big Lottery Title (gold-ochre with dark brown offset shadow)
+      ctx.font = '900 58px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillStyle = '#7A431D';
+      ctx.fillText(lotteryTitle.slice(0, 26), mainCenterX + 3, 141);
+      ctx.fillStyle = '#E2A84B';
+      ctx.fillText(lotteryTitle.slice(0, 26), mainCenterX, 138);
+
+      // 1st Prize (Laptop) on Center-Left
+      if (mainPrize) {
+        const mainImgs = parsePrizeImages(mainPrize.image_url);
+        const mainImg = mainImgs[0] ? await loadImage(mainImgs[0]) : null;
+        if (mainImg) {
+          drawImageContain(ctx, mainImg, 548, 178, 250, 195);
+        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1E1E1E';
+        ctx.font = '900 22px "Noto Sans Ethiopic", sans-serif';
+        ctx.fillText(mainPrize.rank_label || '1ኛ ዕጣ', 673, 402);
+
+        // Specs with ♥ bullets in Center-Middle
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#1E1E1E';
+        ctx.font = 'bold 21px "Noto Sans Ethiopic", sans-serif';
+        mainBullets.forEach((line, idx) => {
+          ctx.fillText(`♥ ${line.slice(0, 22)}`, 818, 225 + idx * 36);
+        });
+      }
+
+      // 2nd-5th Prizes 2x2 Grid on Right
       for (let i = 0; i < subPrizes.length; i++) {
         const sp = subPrizes[i];
         const col = i % 2;
         const row = Math.floor(i / 2);
-        const bx = 635 + col * 175;
-        const by = 156 + row * 98;
+        const bx = 1120 + col * 124;
+        const by = 166 + row * 122;
 
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(bx, by, 155, 72, 10);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.roundRect(bx, by, 108, 86, 12);
+        ctx.fillStyle = '#FFFFFF';
         ctx.fill();
-        const spImg = await loadImage(sp.image_url);
-        if (spImg) {
-          drawImageContain(ctx, spImg, bx + 4, by + 4, 147, 64);
-        } else {
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#6E1B1B';
-          ctx.font = 'bold 13px "Noto Sans Ethiopic", sans-serif';
-          ctx.fillText(sp.title.slice(0, 14), bx + 77, by + 42);
+        ctx.strokeStyle = i === 1 ? '#B84A4A' : '#E5E7EB';
+        ctx.lineWidth = i === 1 ? 2.5 : 1.5;
+        ctx.stroke();
+
+        const spUrls = parsePrizeImages(sp.image_url).slice(0, 2);
+        const loadedImgs = (await Promise.all(spUrls.map((u) => loadImage(u)))).filter(
+          (img): img is HTMLImageElement => Boolean(img)
+        );
+        if (loadedImgs.length >= 2) {
+          drawImageContain(ctx, loadedImgs[0], bx + 4, by + 6, 56, 74);
+          drawImageContain(ctx, loadedImgs[1], bx + 48, by + 6, 56, 74);
+        } else if (loadedImgs.length === 1) {
+          drawImageContain(ctx, loadedImgs[0], bx + 6, by + 6, 96, 74);
         }
         ctx.restore();
 
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 15px "Noto Sans Ethiopic", sans-serif';
-        ctx.fillText(sp.rank_label, bx + 77, by + 91);
+        ctx.fillStyle = '#1E1E1E';
+        ctx.font = '900 17px "Noto Sans Ethiopic", sans-serif';
+        ctx.fillText(sp.rank_label, bx + 54, by + 107);
       }
 
-      // Bottom Info Strip (Buyer Name, Phone, Ethiopian Draw Date)
+      // Bottom-Left of Main Body: Unique Ticket Code (crimson underlined)
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 20px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText(`👤 ${ticket.buyer_name.slice(0, 22)}`, 72, 396);
-      ctx.font = 'bold 19px monospace';
-      ctx.fillText(`📞 ${ticket.phone}`, 380, 396);
+      ctx.fillStyle = '#9E2A2B';
+      ctx.font = '900 32px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText(`ቁጥር ፥  ${ticket.ticket_code}`, 540, 470);
+      const codeWidthMain = ctx.measureText(ticket.ticket_code).width;
+      ctx.fillRect(648, 478, Math.max(130, codeWidthMain + 16), 3.5);
 
+      // Bottom-Center: Draw Date
       if (drawDateFormatted) {
-        ctx.font = 'bold 19px "Noto Sans Ethiopic", sans-serif';
-        ctx.fillText(`📅 ${drawDateFormatted} ይወጣል`, 640, 396);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1E1E1E';
+        ctx.font = '900 22px "Noto Sans Ethiopic", sans-serif';
+        ctx.fillText(`${drawDateFormatted} ይወጣል /`, 1020, 468);
       }
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-      ctx.font = 'bold 15px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText('ሙሉ ገቢው ለግቢ ጉባኤ መንፈሳዊ አገልግሎት የሚውል ይሆናል!', 72, 430);
-
-      // ================= RIGHT STUB (to right of dashed line, x = 1055 .. 1270) =================
-      const stubCenterX = 1162;
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 18px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText('ቁጥር ፥', stubCenterX, 118);
-
-      ctx.font = '900 34px monospace';
-      ctx.fillText(ticket.ticket_code, stubCenterX, 160);
-      const codeW = Math.min(180, ctx.measureText(ticket.ticket_code).width);
-      ctx.fillRect(stubCenterX - codeW / 2, 168, codeW, 3);
-
+      // Bottom-Right: Unique Anti-Fake QR Stamp
       if (qrDataUrl) {
         const qrImg = await loadImage(qrDataUrl);
         if (qrImg) {
+          ctx.save();
           ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#9E2A2B';
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.roundRect(stubCenterX - 64, 194, 128, 128, 12);
+          ctx.roundRect(1262, 404, 102, 102, 10);
           ctx.fill();
-          ctx.drawImage(qrImg, stubCenterX - 58, 200, 116, 116);
+          ctx.stroke();
+          ctx.drawImage(qrImg, 1268, 410, 90, 90);
+          ctx.restore();
         }
       }
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 14px "Noto Sans Ethiopic", sans-serif';
-      ctx.fillText('ለማረጋገጥ ስካን ያድርጉ', stubCenterX, 348);
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.fillText('OFFICIAL E-TICKET', stubCenterX, 372);
 
       const link = document.createElement('a');
       link.download = `ticket-${ticket.ticket_code}.png`;
@@ -293,149 +318,203 @@ export default function ETicketCard({ ticket, orgName, lang }: ETicketCardProps)
 
   return (
     <div className="space-y-3">
-      {/* Burgundy Scalloped Ticket Card */}
-      <div
-        className="rounded-2xl overflow-hidden text-white shadow-2xl relative bg-[#6E1B1B]"
-        style={{
-          backgroundImage: "url('/ticket-bg.jpg')",
-          backgroundSize: '100% 100%',
-          backgroundPosition: 'center',
-        }}
-      >
-        <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          {/* LEFT MAIN BODY */}
-          <div className="lg:col-span-9 space-y-4 sm:pr-4">
-            {/* Top Row: Logo + Org Name + Price */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2 font-bold text-sm sm:text-base text-white drop-shadow">
-                <span className="w-8 h-8 rounded-full bg-white p-0.5 border border-white/80 overflow-hidden shrink-0">
-                  <img src="/logo.jpg" alt={orgName} className="w-full h-full object-contain rounded-full" />
-                </span>
-                <span>{orgName}</span>
-              </div>
-              <span className="px-3.5 py-1 rounded-full bg-white/15 border border-white/60 text-white font-extrabold text-xs sm:text-sm">
+      {/* Official White Paper Ticket Card Identical to public/ticket.jpg */}
+      <div className="rounded-2xl overflow-hidden bg-white text-[#1E1E1E] border border-slate-300 shadow-xl">
+        {/* Top Perforation Bar matching ticket.jpg */}
+        <div
+          aria-hidden="true"
+          className="h-2.5 w-full"
+          style={{
+            background:
+              'repeating-linear-gradient(90deg, #333333 0px, #333333 16px, #FFFFFF 16px, #FFFFFF 28px)',
+          }}
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-12">
+          {/* LEFT STUB (matches left stub of ticket.jpg) */}
+          <div className="md:col-span-4 p-4 sm:p-6 flex flex-col justify-between gap-4 border-b-2 md:border-b-0 md:border-r-[3px] border-dashed border-[#B84A4A] bg-white">
+            <div className="space-y-3">
+              <div
+                className="text-center text-lg sm:text-xl font-black text-[#E2A84B]"
+                style={{ textShadow: '1.5px 1.5px 0px #7A431D' }}
+              >
                 ዋጋ : {priceText}
-              </span>
+              </div>
+
+              <div className="text-center text-xl sm:text-2xl font-black text-[#9E2A2B]">
+                <span>ቁጥር ፥ </span>
+                <span className="border-b-2 border-[#9E2A2B] pb-0.5 font-mono">{ticket.ticket_code}</span>
+              </div>
+
+              <div className="space-y-2.5 pt-2 text-xs sm:text-sm font-bold text-[#1E1E1E]">
+                <div className="flex items-end gap-2">
+                  <span className="shrink-0">ሙሉ ስም</span>
+                  <span className="flex-1 border-b border-slate-400 pb-0.5 truncate text-slate-900">
+                    {ticket.buyer_name}
+                  </span>
+                </div>
+                <div className="flex items-end gap-2">
+                  <span className="shrink-0">ስልክ ቁጥር</span>
+                  <span className="flex-1 border-b border-slate-400 pb-0.5 font-mono truncate text-slate-900">
+                    {ticket.phone}
+                  </span>
+                </div>
+              </div>
             </div>
 
-            {/* Dynamic Bold White Lottery Title */}
-            <h4
-              className="text-center text-2xl sm:text-4xl font-black text-white tracking-tight"
-              style={{ textShadow: '0 2px 6px rgba(0,0,0,0.35)' }}
-            >
-              {lotteryTitle}
-            </h4>
+            <div className="text-center text-xs sm:text-sm font-extrabold text-[#1E1E1E] leading-snug pt-2">
+              ሙሉ ገቢው ለግቢ ጉባኤ
+              <br />
+              መንፈሳዊ አገልግሎት የሚውል ይሆናል!
+            </div>
+          </div>
 
-            {/* Prizes Showcase */}
+          {/* RIGHT MAIN TICKET BODY (matches main body of ticket.jpg) */}
+          <div className="md:col-span-8 p-4 sm:p-6 flex flex-col justify-between gap-4 bg-white">
+            {/* Org & Title */}
+            <div className="text-center space-y-0.5">
+              <div className="text-xs sm:text-sm font-extrabold text-[#1E1E1E]">{orgName}</div>
+              <h4
+                className="text-2xl sm:text-4xl font-black text-[#E2A84B] tracking-tight"
+                style={{ textShadow: '2px 2px 0px #7A431D' }}
+              >
+                {lotteryTitle}
+              </h4>
+            </div>
+
+            {/* Prizes Area (1st left, specs middle, 2nd-5th 2x2 grid right) */}
             {prizes.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-                {mainPrize && (
-                  <div className="sm:col-span-7 flex items-center gap-3">
-                    <div className="w-28 sm:w-32 shrink-0 text-center space-y-1">
-                      <div className="h-24 rounded-xl bg-white/95 border-2 border-white overflow-hidden flex items-center justify-center shadow">
-                        {mainPrize.image_url && !mainPrize.image_url.includes('share.google') && !brokenImgs[mainPrize.id] ? (
-                          <img
-                            src={mainPrize.image_url}
-                            alt={mainPrize.title}
-                            onError={() => setBrokenImgs((p) => ({ ...p, [mainPrize.id]: true }))}
-                            className="w-full h-full object-contain p-1"
-                          />
-                        ) : (
-                          <Trophy className="w-10 h-10 text-[#6E1B1B]" />
-                        )}
-                      </div>
-                      <div className="text-xs font-extrabold text-white">{mainPrize.rank_label}</div>
-                    </div>
-
-                    <div className="text-xs sm:text-sm space-y-1 text-white font-bold min-w-0">
-                      <div className="font-extrabold truncate">★ {mainPrize.title}</div>
-                      {mainPrize.description &&
-                        mainPrize.description
-                          .split(/[,•\n]+/)
-                          .map((s) => s.trim())
-                          .filter(Boolean)
-                          .slice(0, 4)
-                          .map((line, i) => (
-                            <div key={i} className="truncate text-white/90">
-                              • {line}
-                            </div>
-                          ))}
-                    </div>
-                  </div>
-                )}
-
-                {subPrizes.length > 0 && (
-                  <div className="sm:col-span-5 grid grid-cols-2 gap-2">
-                    {subPrizes.map((sp) => (
-                      <div key={sp.id} className="text-center space-y-0.5">
-                        <div className="h-14 rounded-lg bg-white/95 border border-white overflow-hidden flex items-center justify-center shadow">
-                          {sp.image_url && !sp.image_url.includes('share.google') && !brokenImgs[sp.id] ? (
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-center">
+                {/* 1st Prize */}
+                {mainPrize && (() => {
+                  const mainImgs = parsePrizeImages(mainPrize.image_url);
+                  const mainSrc = mainImgs[0];
+                  return (
+                    <div className="sm:col-span-7 flex flex-col xs:flex-row sm:flex-row items-center gap-3">
+                      <div className="w-28 sm:w-32 shrink-0 text-center space-y-1">
+                        <div className="h-24 rounded-xl bg-white flex items-center justify-center overflow-hidden">
+                          {mainSrc && !brokenImgs[mainPrize.id] ? (
                             <img
-                              src={sp.image_url}
-                              alt={sp.title}
-                              onError={() => setBrokenImgs((p) => ({ ...p, [sp.id]: true }))}
-                              className="w-full h-full object-contain p-0.5"
+                              src={mainSrc}
+                              alt={mainPrize.title}
+                              onError={() => setBrokenImgs((p) => ({ ...p, [mainPrize.id]: true }))}
+                              className="w-full h-full object-contain"
                             />
                           ) : (
-                            <span className="text-[10px] font-bold text-[#6E1B1B] px-1 truncate">{sp.title}</span>
+                            <Trophy className="w-10 h-10 text-[#9E2A2B]" />
                           )}
                         </div>
-                        <div className="text-[11px] font-extrabold text-white">{sp.rank_label}</div>
+                        <div className="text-xs sm:text-sm font-black text-[#1E1E1E]">
+                          {mainPrize.rank_label}
+                        </div>
                       </div>
-                    ))}
+
+                      <div className="text-xs sm:text-sm space-y-1 text-[#1E1E1E] font-bold min-w-0">
+                        {mainBullets.map((line, i) => (
+                          <div key={i} className="truncate">
+                            ♥ {line}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* 2nd-5th Prizes 2x2 Grid */}
+                {subPrizes.length > 0 && (
+                  <div className="sm:col-span-5 grid grid-cols-2 gap-2">
+                    {subPrizes.map((sp, idx) => {
+                      const spImgs = parsePrizeImages(sp.image_url);
+                      return (
+                        <div key={sp.id} className="text-center space-y-0.5">
+                          <div
+                            className={`h-16 rounded-xl bg-white overflow-hidden flex items-center justify-center p-1 gap-0.5 ${
+                              idx === 1 ? 'border-2 border-[#B84A4A]' : 'border border-slate-200'
+                            }`}
+                          >
+                            {spImgs.length >= 2 && !brokenImgs[sp.id] ? (
+                              <>
+                                <img
+                                  src={spImgs[0]}
+                                  alt={`${sp.title} 1`}
+                                  onError={() => setBrokenImgs((p) => ({ ...p, [sp.id]: true }))}
+                                  className="w-1/2 h-full object-contain"
+                                />
+                                <img
+                                  src={spImgs[1]}
+                                  alt={`${sp.title} 2`}
+                                  onError={() => setBrokenImgs((p) => ({ ...p, [sp.id]: true }))}
+                                  className="w-1/2 h-full object-contain"
+                                />
+                              </>
+                            ) : spImgs[0] && !brokenImgs[sp.id] ? (
+                              <img
+                                src={spImgs[0]}
+                                alt={sp.title}
+                                onError={() => setBrokenImgs((p) => ({ ...p, [sp.id]: true }))}
+                                className="w-full h-full object-contain"
+                              />
+                            ) : (
+                              <span className="text-[10px] font-bold text-[#9E2A2B] px-1 truncate">{sp.title}</span>
+                            )}
+                          </div>
+                          <div className="text-[11px] font-black text-[#1E1E1E]">{sp.rank_label}</div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
             )}
 
-            {/* Buyer & Draw Date Footer */}
-            <div className="pt-2 border-t border-white/25 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-white">
-              <span>👤 {ticket.buyer_name}</span>
-              <span className="font-mono">📞 {ticket.phone}</span>
-              {drawDateFormatted && <span>📅 {drawDateFormatted} ይወጣል</span>}
-            </div>
-            <div className="text-[11px] font-bold text-white/85">
-              ሙሉ ገቢው ለግቢ ጉባኤ መንፈሳዊ አገልግሎት የሚውል ይሆናል!
-            </div>
-          </div>
+            {/* Bottom Row: Ticket Code (bottom-left) + Draw Date (bottom-center) + Unique QR Stamp (bottom-right) */}
+            <div className="pt-2 border-t border-slate-100 flex flex-wrap items-end justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-lg sm:text-xl font-black text-[#9E2A2B]">
+                  <span>ቁጥር ፥ </span>
+                  <span className="border-b-2 border-[#9E2A2B] pb-0.5 font-mono">{ticket.ticket_code}</span>
+                </div>
+                {drawDateFormatted && (
+                  <div className="text-xs sm:text-sm font-black text-[#1E1E1E]">
+                    {drawDateFormatted} ይወጣል /
+                  </div>
+                )}
+              </div>
 
-          {/* RIGHT STUB: Ticket Code + QR */}
-          <div className="lg:col-span-3 flex flex-col items-center justify-center gap-3 text-center pt-4 lg:pt-0 border-t-2 lg:border-t-0 border-dashed border-white/50 lg:pl-2">
-            <div>
-              <div className="text-xs font-extrabold text-white/90">ቁጥር ፥</div>
-              <div className="text-2xl sm:text-3xl font-black font-mono text-white border-b-2 border-white pb-0.5">
-                {ticket.ticket_code}
+              {/* Unique Anti-Fake QR Stamp in the Bottom-Right */}
+              <div className="flex flex-col items-center gap-1 ml-auto">
+                <div className="p-1.5 rounded-xl bg-white border-2 border-[#9E2A2B] shadow-xs">
+                  {qrDataUrl ? (
+                    <img src={qrDataUrl} alt={`QR ${ticket.ticket_code}`} className="w-20 h-20 sm:w-22 sm:h-22" />
+                  ) : (
+                    <div className="w-20 h-20 bg-slate-100 animate-pulse rounded" />
+                  )}
+                </div>
+                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#9E2A2B]">
+                  <ShieldCheck className="w-3 h-3" />
+                  ማህተም • QR
+                </span>
               </div>
             </div>
-
-            <div className="bg-white p-1.5 rounded-xl shadow-lg">
-              {qrDataUrl ? (
-                <img src={qrDataUrl} alt={`QR ${ticket.ticket_code}`} className="w-24 h-24" />
-              ) : (
-                <div className="w-24 h-24 bg-white/40 animate-pulse rounded" />
-              )}
-            </div>
-
-            <div className="text-[11px] font-extrabold text-white/90">ለማረጋገጥ ስካን ያድርጉ</div>
           </div>
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-wrap gap-2 justify-end">
+      <div className="flex flex-col sm:flex-row gap-2 sm:justify-end">
         <button
           onClick={handleDownloadPng}
           disabled={downloading}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl gold-shimmer text-navy font-bold text-xs shadow hover:brightness-105 transition"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white font-bold text-xs shadow transition"
         >
           <Download className="w-4 h-4" />
           {t.downloadTicket}
         </button>
         <button
           onClick={handleShare}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy text-white font-semibold text-xs hover:bg-navy-light transition"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 rounded-xl bg-white border border-[#C98A2C] text-[#1E1E1E] font-bold text-xs hover:bg-[#FAF5EB] transition"
         >
-          <Share2 className="w-3.5 h-3.5" />
+          <Share2 className="w-3.5 h-3.5 text-[#9E2A2B]" />
           {t.shareTicket}
         </button>
       </div>

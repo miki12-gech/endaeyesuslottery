@@ -50,8 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="am"
       className={`${notoEthiopic.variable} ${notoSerifEthiopic.variable} ${abyssinicaSil.variable} ${plusJakarta.variable}`}
     >
-      <body className="font-sans antialiased bg-parchment text-navy min-h-screen flex flex-col">
-        <div className="tilet-bar w-full" />
+      <body className="font-sans antialiased bg-[#FAF8F4] text-[#1E1E1E] min-h-screen flex flex-col">
         {children}
       </body>
     </html>

@@ -26,13 +26,13 @@ export default function CountdownTimer({ targetDate, lang }: { targetDate: strin
   }, [targetDate]);
 
   if (!timeLeft) {
-    return <div className="h-20" />;
+    return <div className="h-[88px]" />;
   }
 
   if (timeLeft.done) {
     return (
-      <div className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gold/20 border border-gold/50 text-gold-light font-bold text-base">
-        🎉 {t.drawPassed}
+      <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#FAF5EB] border border-[#C98A2C] text-[#9E2A2B] font-bold text-sm sm:text-base">
+        {t.drawPassed}
       </div>
     );
   }
@@ -45,20 +45,17 @@ export default function CountdownTimer({ targetDate, lang }: { targetDate: strin
   ];
 
   return (
-    <div>
-      <p className="text-xs uppercase tracking-widest text-gold-light/90 font-semibold mb-3">
+    <div className="max-w-sm sm:max-w-md mx-auto rounded-2xl border-2 border-[#C98A2C]/55 bg-white shadow-sm overflow-hidden">
+      <div className="bg-[#FAF5EB] border-b border-[#C98A2C]/30 px-3 py-1.5 text-center text-[11px] font-extrabold tracking-wide text-[#8A5410]">
         {t.countdownTitle}
-      </p>
-      <div className="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto">
+      </div>
+      <div className="grid grid-cols-4 divide-x divide-[#C98A2C]/25 py-3 px-1">
         {boxes.map((b) => (
-          <div
-            key={b.label}
-            className="bg-white/10 backdrop-blur-md border border-gold/30 rounded-2xl py-3 px-2 text-center shadow-lg"
-          >
-            <div className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">
+          <div key={b.label} className="text-center px-1">
+            <div className="text-xl sm:text-3xl font-black text-[#9E2A2B] tabular-nums leading-none">
               {String(b.val).padStart(2, '0')}
             </div>
-            <div className="text-[11px] sm:text-xs text-gold-light font-medium mt-0.5">{b.label}</div>
+            <div className="text-[11px] sm:text-xs text-slate-700 font-bold mt-1">{b.label}</div>
           </div>
         ))}
       </div>

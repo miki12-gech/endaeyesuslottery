@@ -28,6 +28,7 @@ import {
 import { FaqItem, Lottery, Order, PaymentAccount, Prize, SiteSettings, ThemeConfig } from '@/lib/types';
 import { DEFAULT_THEME, THEME_PRESETS, normalizeThemeConfig } from '@/lib/theme';
 import { formatEthiopianDate } from '@/lib/ethiopian-date';
+import { parsePrizeImages } from '@/lib/prizes';
 
 type Tab = 'overview' | 'orders' | 'lotteries' | 'accounts' | 'faqs' | 'settings';
 
@@ -1143,21 +1144,28 @@ export default function AdminDashboardPage() {
                     </h4>
 
                     <div className="space-y-2.5">
-                      {(managedLottery.prizes || []).map((p: Prize) => (
+                      {(managedLottery.prizes || []).map((p: Prize) => {
+                        const imgs = parsePrizeImages(p.image_url);
+                        return (
                         <div
                           key={p.id}
                           className="p-3.5 rounded-xl bg-parchment border border-slate-200 flex items-center justify-between gap-3"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            {p.image_url && !p.image_url.includes('share.google') ? (
-                              <img
-                                src={p.image_url}
-                                alt={p.title}
-                                className="w-14 h-14 rounded-xl object-cover border bg-white shrink-0"
-                                onError={(e) => {
-                                  e.currentTarget.style.display = 'none';
-                                }}
-                              />
+                            {imgs.length > 0 ? (
+                              <div className="w-14 h-14 rounded-xl border bg-white shrink-0 overflow-hidden flex items-center justify-center p-1 gap-0.5">
+                                {imgs.slice(0, 2).map((src, i) => (
+                                  <img
+                                    key={src + i}
+                                    src={src}
+                                    alt={p.title}
+                                    className={`${imgs.length >= 2 ? 'w-1/2' : 'w-full'} h-full object-contain`}
+                                    onError={(e) => {
+                                      e.currentTarget.style.display = 'none';
+                                    }}
+                                  />
+                                ))}
+                              </div>
                             ) : (
                               <div className="w-14 h-14 rounded-xl bg-navy/10 border border-navy/15 flex items-center justify-center text-navy/50 shrink-0">
                                 <Trophy className="w-6 h-6" />
@@ -1201,7 +1209,8 @@ export default function AdminDashboardPage() {
                             </button>
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
 
                     <form onSubmit={handleSavePrize} className="p-4 rounded-2xl bg-slate-50 border space-y-3">
@@ -1261,12 +1270,17 @@ export default function AdminDashboardPage() {
                             ⚠️ የ share.google ሊንክ የድረ-ገጽ ሊንክ እንጂ የፎቶ ሊንክ አይደለም! ከላይ «📷 ፎቶ ይምረጡ» በመጫን ፎቶውን በቀጥታ ያስገቡ።
                           </p>
                         )}
-                        {prizeForm.image_url && !prizeForm.image_url.includes('share.google') && (
-                          <img
-                            src={prizeForm.image_url}
-                            alt="Preview"
-                            className="h-24 w-36 object-cover rounded-lg border bg-white"
-                          />
+                        {parsePrizeImages(prizeForm.image_url).length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {parsePrizeImages(prizeForm.image_url).map((src, i) => (
+                              <img
+                                key={src + i}
+                                src={src}
+                                alt="Preview"
+                                className="h-24 w-32 object-contain rounded-lg border bg-white p-1"
+                              />
+                            ))}
+                          </div>
                         )}
                       </div>
                       <div className="flex gap-2">

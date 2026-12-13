@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export default async function VerifyPage({
   searchParams,
 }: {
-  searchParams: { q?: string };
+  searchParams: { q?: string; sig?: string };
 }) {
   let orgName = 'እንዳ ኢየሱስ ግቢ ጉባኤ';
   try {
@@ -28,7 +28,12 @@ export default async function VerifyPage({
           <ArrowLeft className="w-4 h-4" />
           ወደ ዋናው ገጽ ተመለስ
         </Link>
-        <VerifySection orgName={orgName} lang="am" initialQuery={searchParams.q || ''} />
+        <VerifySection
+          orgName={orgName}
+          lang="am"
+          initialQuery={searchParams.q || ''}
+          initialSig={searchParams.sig || ''}
+        />
       </div>
     </div>
   );

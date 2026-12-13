@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql, normalizeEthiopianPhone } from '@/lib/db';
+import { signTicketStamp, verifyTicketStamp } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   try {
     const query = req.nextUrl.searchParams.get('q')?.trim() || '';
+    const sig = req.nextUrl.searchParams.get('sig')?.trim() || '';
     if (!query) {
       return NextResponse.json({ tickets: [], orders: [] });
     }
@@ -32,13 +34,21 @@ export async function GET(req: NextRequest) {
         `,
         sql`SELECT * FROM prizes ORDER BY sort_order ASC, id ASC`,
       ]);
-      const tickets = ticketsRows.map((t) => ({
-        ...t,
-        ticket_price: Number(t.ticket_price || 0),
-        prizes: prizesRows
-          .filter((p) => Number(p.lottery_id) === Number(t.lottery_id))
-          .map((p) => ({ ...p, id: Number(p.id), lottery_id: Number(p.lottery_id), winner_count: Number(p.winner_count) })),
-      }));
+      const tickets = ticketsRows.map((t) => {
+        const lid = Number(t.lottery_id);
+        const code = String(t.ticket_code);
+        const ph = String(t.phone);
+        return {
+          ...t,
+          lottery_id: lid,
+          ticket_price: Number(t.ticket_price || 0),
+          qr_sig: signTicketStamp(lid, code, ph),
+          stamp_valid: sig ? verifyTicketStamp(lid, code, ph, sig) : null,
+          prizes: prizesRows
+            .filter((p) => Number(p.lottery_id) === lid)
+            .map((p) => ({ ...p, id: Number(p.id), lottery_id: Number(p.lottery_id), winner_count: Number(p.winner_count) })),
+        };
+      });
       return NextResponse.json({ tickets, orders });
     }
 
@@ -53,13 +63,21 @@ export async function GET(req: NextRequest) {
       `,
       sql`SELECT * FROM prizes ORDER BY sort_order ASC, id ASC`,
     ]);
-    const tickets = ticketsRows.map((t) => ({
-      ...t,
-      ticket_price: Number(t.ticket_price || 0),
-      prizes: prizesRows
-        .filter((p) => Number(p.lottery_id) === Number(t.lottery_id))
-        .map((p) => ({ ...p, id: Number(p.id), lottery_id: Number(p.lottery_id), winner_count: Number(p.winner_count) })),
-    }));
+    const tickets = ticketsRows.map((t) => {
+      const lid = Number(t.lottery_id);
+      const code = String(t.ticket_code);
+      const ph = String(t.phone);
+      return {
+        ...t,
+        lottery_id: lid,
+        ticket_price: Number(t.ticket_price || 0),
+        qr_sig: signTicketStamp(lid, code, ph),
+        stamp_valid: sig ? verifyTicketStamp(lid, code, ph, sig) : null,
+        prizes: prizesRows
+          .filter((p) => Number(p.lottery_id) === lid)
+          .map((p) => ({ ...p, id: Number(p.id), lottery_id: Number(p.lottery_id), winner_count: Number(p.winner_count) })),
+      };
+    });
     return NextResponse.json({ tickets, orders: [] });
   } catch (error) {
     console.error('GET /api/tickets/verify error:', error);

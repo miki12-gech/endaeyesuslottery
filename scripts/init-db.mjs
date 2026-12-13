@@ -13,7 +13,7 @@ const sql = neon(process.env.DATABASE_URL);
 async function init() {
   console.log('⏳ Connecting to Neon PostgreSQL and initializing schema...');
 
-  await sql`CREATE SEQUENCE IF NOT EXISTS ticket_code_seq START WITH 1001 INCREMENT BY 1`;
+  await sql`CREATE SEQUENCE IF NOT EXISTS ticket_code_seq START WITH 1500 INCREMENT BY 1`;
 
   await sql`
     CREATE TABLE IF NOT EXISTS site_settings (
@@ -160,16 +160,19 @@ async function init() {
   if (existingLotteries[0].count === 0) {
     const inserted = await sql`
       INSERT INTO lotteries (
-        title, subtitle, description, ticket_prefix, ticket_price, target_tickets,
-        draw_date, draw_location, status, is_featured
+        title, subtitle, description, ticket_prefix, start_number, end_number, next_number,
+        ticket_price, target_tickets, draw_date, draw_location, status, is_featured
       ) VALUES (
-        'የእንዳ ኢየሱስ ግቢ ጉባኤ ዓመታዊ የበረከት ሎተሪ',
+        'የምስራች ሎቶሪ',
         'በበረከት ይሳተፉ — የግቢ ጉባኤውን አገልግሎት ያጠናክሩ',
-        'ይህ የገቢ ማሰባሰቢያ ሎተሪ የእንዳ ኢየሱስ ግቢ ጉባኤን መንፈሳዊ ትምህርት፣ የተማሪዎች ድጋፍ እና የቤተ መጻሕፍት አገልግሎት ለማስፋፋት የተዘጋጀ ነው። ሁሉንም መረጃዎች ከAdmin ገጽ መቀየር ይችላሉ።',
-        'EE26',
-        100,
-        5000,
-        NOW() + INTERVAL '45 days',
+        'ሙሉ ገቢው ለግቢ ጉባኤ መንፈሳዊ አገልግሎት የሚውል ይሆናል!',
+        '',
+        1500,
+        NULL,
+        1500,
+        150,
+        3000,
+        '2027-01-06T12:00:00Z',
         'መቐለ ዩኒቨርሲቲ፣ እንዳ ኢየሱስ ግቢ ጉባኤ አዳራሽ',
         'ACTIVE',
         TRUE
@@ -179,10 +182,12 @@ async function init() {
     const lotteryId = inserted[0].id;
 
     await sql`
-      INSERT INTO prizes (lottery_id, rank_label, title, description, winner_count, sort_order) VALUES
-      (${lotteryId}, '1ኛ ዕጣ', 'ዘመናዊ ላፕቶፕ ኮምፒውተር', 'ለትምህርት እና ለስራ የሚሆን ከፍተኛ አቅም ያለው ዘመናዊ ላፕቶፕ', 1, 1),
-      (${lotteryId}, '2ኛ ዕጣ', 'ዘመናዊ ስማርት ስልክ', 'ባለከፍተኛ ጥራት ካሜራ እና ሰፊ ማህደረ ትውስታ ያለው ስማርት ስልክ', 2, 2),
-      (${lotteryId}, '3ኛ ዕጣ', 'የቅዱሳት መጻሕፍት ስብስብ እና ታብሌት', 'ለንባብ እና ለመንፈሳዊ ዕውቀት ማዳበሪያ የሚሆን ልዩ ሽልማት', 5, 3)
+      INSERT INTO prizes (lottery_id, rank_label, title, description, winner_count, image_url, sort_order) VALUES
+      (${lotteryId}, '1ኛ ዕጣ', 'HP EliteBook ላፕቶፕ', '10th Generation • Intel® Core™ i7 • 16 GB RAM • 512 GB SSD', 1, '/pc.jpg', 1),
+      (${lotteryId}, '2ኛ ዕጣ', 'የመዝሙር ክራር', 'ጥራት ያለው የመዝሙር ክራር', 1, '/ክራር.png', 2),
+      (${lotteryId}, '3ኛ ዕጣ', 'መዝሙረ ዳዊት እና ነጠላ', 'የግዕዝ መዝሙረ ዳዊትና ነጠላ ጋር', 1, '/ነጠላ.png|/ዳዊት.png', 3),
+      (${lotteryId}, '4ኛ ዕጣ', 'የጽልመቱ ጥላ (መጽሐፍ)', 'ልዩ መንፈሳዊ መጽሐፍ', 1, '/የጽልመቱ ጥላ.png', 4),
+      (${lotteryId}, '5ኛ ዕጣ', 'ቅዱስ ጳውሎስ (መጽሐፍ)', 'በዲያቆን አቤል ካሣሁን የተዘጋጀ መጽሐፍ', 1, '/ቅዱስ ጳውሎስ.png', 5)
     `;
   }
 

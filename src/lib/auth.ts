@@ -85,3 +85,31 @@ export function isAdminAuthenticated(): boolean {
   const token = cookies().get(COOKIE_NAME)?.value;
   return verifySessionToken(token);
 }
+
+/**
+ * Generates a tamper-proof HMAC-SHA256 stamp for a digital ticket's QR code
+ * so forged or edited ticket URLs cannot pass QR verification.
+ */
+export function signTicketStamp(lotteryId: number, ticketCode: string, phone: string): string {
+  const payload = `ticket:${lotteryId}:${ticketCode.trim().toUpperCase()}:${phone.trim()}`;
+  return crypto
+    .createHmac('sha256', getAuthSecret())
+    .update(payload)
+    .digest('hex')
+    .slice(0, 16)
+    .toUpperCase();
+}
+
+export function verifyTicketStamp(
+  lotteryId: number,
+  ticketCode: string,
+  phone: string,
+  sig: string | null | undefined
+): boolean {
+  if (!sig) return false;
+  const expected = signTicketStamp(lotteryId, ticketCode, phone);
+  const a = Buffer.from(sig.trim().toUpperCase());
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}

@@ -114,6 +114,8 @@ export interface Ticket {
   ticket_code: string;
   buyer_name: string;
   phone: string;
+  qr_sig?: string;
+  stamp_valid?: boolean | null;
   created_at: string;
 }
 

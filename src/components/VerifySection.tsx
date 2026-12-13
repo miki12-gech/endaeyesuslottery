@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, FormEvent } from 'react';
-import { Search, Clock, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { Search, Clock, CheckCircle2, XCircle, Loader2, ShieldCheck, ShieldAlert } from 'lucide-react';
 import { Ticket, Order } from '@/lib/types';
 import { dict, Lang } from '@/lib/i18n';
 import ETicketCard from './ETicketCard';
@@ -10,9 +10,10 @@ interface VerifySectionProps {
   orgName: string;
   lang: Lang;
   initialQuery?: string;
+  initialSig?: string;
 }
 
-export default function VerifySection({ orgName, lang, initialQuery = '' }: VerifySectionProps) {
+export default function VerifySection({ orgName, lang, initialQuery = '', initialSig = '' }: VerifySectionProps) {
   const t = dict[lang];
   const [query, setQuery] = useState(initialQuery);
   const [loading, setLoading] = useState(false);
@@ -20,13 +21,15 @@ export default function VerifySection({ orgName, lang, initialQuery = '' }: Veri
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
 
-  const performSearch = async (q: string) => {
+  const performSearch = async (q: string, sig = '') => {
     const clean = q.trim();
     if (!clean) return;
     setLoading(true);
     setSearched(true);
     try {
-      const res = await fetch(`/api/tickets/verify?q=${encodeURIComponent(clean)}`);
+      const qs = new URLSearchParams({ q: clean });
+      if (sig) qs.set('sig', sig);
+      const res = await fetch(`/api/tickets/verify?${qs.toString()}`);
       const data = await res.json();
       setTickets(data.tickets || []);
       setOrders(data.orders || []);
@@ -38,9 +41,9 @@ export default function VerifySection({ orgName, lang, initialQuery = '' }: Veri
   useEffect(() => {
     if (initialQuery) {
       setQuery(initialQuery);
-      performSearch(initialQuery);
+      performSearch(initialQuery, initialSig);
     }
-  }, [initialQuery]);
+  }, [initialQuery, initialSig]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -48,13 +51,13 @@ export default function VerifySection({ orgName, lang, initialQuery = '' }: Veri
   };
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl border border-gold/25 p-6 sm:p-8 space-y-6">
+    <div className="bg-white rounded-3xl shadow-xl border border-gold/25 p-4 sm:p-8 space-y-6">
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h3 className="text-2xl font-extrabold text-navy">{t.verifyTitle}</h3>
+        <h3 className="text-xl sm:text-2xl font-extrabold text-navy">{t.verifyTitle}</h3>
         <p className="text-sm text-slate-600">{t.verifySubtitle}</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="max-w-xl mx-auto flex gap-2">
+      <form onSubmit={handleSubmit} className="max-w-xl mx-auto flex flex-col sm:flex-row gap-2.5">
         <input
           type="text"
           value={query}
@@ -65,7 +68,7 @@ export default function VerifySection({ orgName, lang, initialQuery = '' }: Veri
         <button
           type="submit"
           disabled={loading}
-          className="px-6 py-3.5 rounded-2xl bg-navy hover:bg-navy-light text-white font-bold text-sm inline-flex items-center gap-2 transition"
+          className="px-6 py-3.5 rounded-2xl bg-navy hover:bg-navy-light text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition shrink-0"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
           {t.searchBtn}
@@ -115,6 +118,18 @@ export default function VerifySection({ orgName, lang, initialQuery = '' }: Veri
 
           {tickets.length > 0 ? (
             <div className="space-y-4">
+              {tickets[0]?.stamp_valid === true && (
+                <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-extrabold">
+                  <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
+                  <span>ኦፊሴላዊ የQR ማህተም ተረጋግጧል — ይህ ትኬት ትክክለኛ ነው! (Verified Official Digital Stamp)</span>
+                </div>
+              )}
+              {tickets[0]?.stamp_valid === false && (
+                <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-extrabold">
+                  <ShieldAlert className="w-5 h-5 text-red-600 shrink-0" />
+                  <span>ማስጠንቀቂያ: የዚህ QR ኮድ ማህተም ትክክል አይደለም! (Invalid QR Security Stamp)</span>
+                </div>
+              )}
               <h4 className="text-sm font-bold text-emerald-800">
                 የጸደቁ ዲጂታል ትኬቶች ({tickets.length})
               </h4>
