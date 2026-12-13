@@ -24,13 +24,15 @@ import {
   Dices,
   Send,
   X,
+  QrCode,
 } from 'lucide-react';
 import { FaqItem, Lottery, Order, PaymentAccount, Prize, SiteSettings, ThemeConfig } from '@/lib/types';
 import { DEFAULT_THEME, THEME_PRESETS, normalizeThemeConfig } from '@/lib/theme';
 import { formatEthiopianDate } from '@/lib/ethiopian-date';
 import { parsePrizeImages } from '@/lib/prizes';
+import AdminQrVerifier from '@/components/AdminQrVerifier';
 
-type Tab = 'overview' | 'orders' | 'lotteries' | 'accounts' | 'faqs' | 'settings';
+type Tab = 'overview' | 'orders' | 'verify' | 'lotteries' | 'accounts' | 'faqs' | 'settings';
 
 interface DashboardData {
   settings: SiteSettings;
@@ -66,6 +68,7 @@ export default function AdminDashboardPage() {
   const [orderStatusFilter, setOrderStatusFilter] = useState<string>('ALL');
   const [orderLotteryFilter, setOrderLotteryFilter] = useState<string>('ALL');
   const [orderSearch, setOrderSearch] = useState('');
+  const [verifyQuery, setVerifyQuery] = useState('');
   const [receiptOrderId, setReceiptOrderId] = useState<number | null>(null);
   const [showOfflineModal, setShowOfflineModal] = useState(false);
   const [offlineForm, setOfflineForm] = useState({
@@ -289,10 +292,10 @@ export default function AdminDashboardPage() {
       subtitle: '',
       description: '',
       ticket_prefix: '',
-      start_number: '',
+      start_number: '1500',
       end_number: '',
-      ticket_price: 100,
-      target_tickets: 5000,
+      ticket_price: 150,
+      target_tickets: 3000,
       draw_date: toDatetimeLocal(new Date(Date.now() + 30 * 86400000).toISOString()),
       draw_location: data?.settings?.location_text || 'እንዳ ኢየሱስ ግቢ ጉባኤ',
       livestream_url: '',
@@ -624,7 +627,7 @@ export default function AdminDashboardPage() {
 
   if (loading || redirecting) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-parchment text-navy font-bold">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF5EB] text-[#111111] font-bold">
         በመጫን ላይ...
       </div>
     );
@@ -632,19 +635,19 @@ export default function AdminDashboardPage() {
 
   if (error || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-parchment p-6">
-        <div className="max-w-md w-full bg-white rounded-2xl shadow-lg border border-red-200 p-6 text-center space-y-4">
-          <p className="text-red-600 font-bold">{error || 'መረጃውን መጫን አልተቻለም።'}</p>
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF5EB] p-6">
+        <div className="max-w-md w-full bg-white rounded-2xl shadow-lg border border-[#9E2A2B] p-6 text-center space-y-4">
+          <p className="text-[#9E2A2B] font-bold">{error || 'መረጃውን መጫን አልተቻለም።'}</p>
           <div className="flex items-center justify-center gap-3">
             <button
               onClick={fetchDashboard}
-              className="px-4 py-2 rounded-xl bg-navy text-white font-semibold hover:opacity-90 transition"
+              className="px-4 py-2 rounded-xl bg-[#9E2A2B] text-white font-semibold hover:opacity-90 transition"
             >
               እንደገና ሞክር
             </button>
             <Link
               href="/"
-              className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition"
+              className="px-4 py-2 rounded-xl border border-neutral-300 text-[#111111] font-semibold hover:bg-[#FAF5EB] transition"
             >
               ወደ ዋናው ገጽ
             </Link>
@@ -679,6 +682,7 @@ export default function AdminDashboardPage() {
       icon: <Ticket className="w-4 h-4" />,
       badge: data.stats.pendingOrders > 0 ? data.stats.pendingOrders : undefined,
     },
+    { id: 'verify', label: 'QR ትኬት አረጋግጥ', icon: <QrCode className="w-4 h-4" /> },
     { id: 'lotteries', label: 'ሎተሪዎች እና ሽልማቶች', icon: <Trophy className="w-4 h-4" /> },
     { id: 'accounts', label: 'ባንክ እና ቴሌብር', icon: <Landmark className="w-4 h-4" /> },
     { id: 'faqs', label: 'ጥያቄዎች (FAQ)', icon: <HelpCircle className="w-4 h-4" /> },
@@ -686,24 +690,24 @@ export default function AdminDashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col">
-      {/* Top Admin Header */}
-      <header className="bg-navy text-white border-b border-gold/30 sticky top-0 z-30 shadow">
+    <div className="min-h-screen bg-[#FAF8F4] flex flex-col">
+      {/* Top Admin Header — matches User Portal White / Black / Yellow / Red palette */}
+      <header className="bg-white text-[#111111] border-b-2 border-[#D99B38]/60 sticky top-0 z-30 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-white p-0.5 border border-gold/70 shadow overflow-hidden shrink-0">
+            <div className="w-10 h-10 rounded-full bg-white p-0.5 border border-[#D99B38] shadow-xs overflow-hidden shrink-0">
               <img src="/logo.jpg" alt={data.settings.org_name} className="w-full h-full object-contain rounded-full" />
             </div>
             <div>
-              <div className="font-bold text-sm sm:text-base">{data.settings.org_name}</div>
-              <div className="text-[11px] text-gold-light">የአድሚን ማስተዳደሪያ (Admin CMS)</div>
+              <div className="font-extrabold text-sm sm:text-base text-[#111111]">{data.settings.org_name}</div>
+              <div className="text-[11px] text-[#9E2A2B] font-bold">የአድሚን ማስተዳደሪያ (Admin CMS)</div>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={fetchDashboard}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition"
+              className="p-2 rounded-lg bg-[#FAF5EB] hover:bg-[#F3E9D4] border border-[#D99B38]/40 text-[#111111] transition"
               title="Refresh"
             >
               <RefreshCw className="w-4 h-4" />
@@ -711,14 +715,14 @@ export default function AdminDashboardPage() {
             <Link
               href="/"
               target="_blank"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gold/20 border border-gold/40 text-gold-light text-xs font-bold hover:bg-gold hover:text-navy transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#FAF5EB] border border-[#D99B38] text-[#111111] text-xs font-bold hover:bg-[#D99B38] transition"
             >
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ExternalLink className="w-3.5 h-3.5 text-[#9E2A2B]" />
               <span className="hidden sm:inline">ዋናውን ገጽ እይ</span>
             </Link>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/20 text-red-200 hover:bg-red-600 hover:text-white text-xs font-bold transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#9E2A2B] text-white hover:bg-[#7E1F20] text-xs font-bold transition"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">ውጣ</span>
@@ -727,22 +731,26 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="bg-navy-dark/90 border-t border-white/10">
-          <div className="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5">
+        <div className="bg-[#FAF5EB] border-t border-neutral-200">
+          <div className="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1.5 py-2 no-scrollbar">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
                 className={`whitespace-nowrap inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
                   tab === item.id
-                    ? 'bg-gold text-navy shadow'
-                    : 'text-slate-300 hover:text-white hover:bg-white/10'
+                    ? 'bg-[#9E2A2B] text-white shadow-sm'
+                    : 'text-[#111111] hover:bg-white'
                 }`}
               >
                 {item.icon}
                 {item.label}
                 {item.badge !== undefined && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold">
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      tab === item.id ? 'bg-white text-[#9E2A2B]' : 'bg-[#9E2A2B] text-white'
+                    }`}
+                  >
                     {item.badge}
                   </span>
                 )}
@@ -754,59 +762,68 @@ export default function AdminDashboardPage() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 bg-navy text-white border border-gold px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-bold max-w-md">
+        <div className="fixed bottom-5 right-5 z-50 bg-[#111111] text-white border-2 border-[#D99B38] px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-bold max-w-md">
           {toast}
         </div>
       )}
 
-      <main className="max-w-7xl w-full mx-auto px-4 py-8 flex-1 space-y-6">
+      <main className="max-w-7xl w-full mx-auto px-3 sm:px-4 py-6 sm:py-8 flex-1 space-y-6">
         {/* ================= TAB 1: OVERVIEW ================= */}
         {tab === 'overview' && (
           <div className="space-y-6">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div className="text-xs font-semibold text-slate-500">ጠቅላላ የተሰበሰበ ገቢ</div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-navy mt-1">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-neutral-200">
+                <div className="text-xs font-semibold text-neutral-500">ጠቅላላ የተሰበሰበ ገቢ</div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#111111] mt-1">
                   {data.stats.totalRevenue.toLocaleString()} <span className="text-sm font-semibold">ብር</span>
                 </div>
               </div>
-              <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div className="text-xs font-semibold text-slate-500">የተሸጡ ትኬቶች</div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">
+              <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-neutral-200">
+                <div className="text-xs font-semibold text-neutral-500">የተሸጡ ትኬቶች</div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#111111] mt-1">
                   {data.stats.totalTicketsSold.toLocaleString()}
                 </div>
               </div>
-              <div className="bg-white rounded-2xl p-5 shadow-sm border border-amber-200 bg-amber-50/40">
-                <div className="text-xs font-semibold text-amber-800">ማረጋገጫ የሚጠብቁ (Pending)</div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">
+              <div className="bg-[#FAF5EB] rounded-2xl p-4 sm:p-5 shadow-sm border border-[#D99B38]">
+                <div className="text-xs font-semibold text-[#111111]">ማረጋገጫ የሚጠብቁ (Pending)</div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#9E2A2B] mt-1">
                   {data.stats.pendingOrders}
                 </div>
               </div>
-              <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div className="text-xs font-semibold text-slate-500">ንቁ ሎተሪዎች</div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-burgundy mt-1">
+              <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-neutral-200">
+                <div className="text-xs font-semibold text-neutral-500">ንቁ ሎተሪዎች</div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#9E2A2B] mt-1">
                   {data.stats.activeLotteries}
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-extrabold text-navy text-lg">የሎተሪዎች አፈጻጸም</h2>
-                <button
-                  onClick={() => {
-                    setTab('lotteries');
-                    openCreateLottery();
-                  }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light"
-                >
-                  <Plus className="w-4 h-4" />
-                  አዲስ ሎተሪ ፍጠር
-                </button>
+            <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-neutral-200 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-extrabold text-[#111111] text-lg">የሎተሪዎች አፈጻጸም</h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => setTab('verify')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FAF5EB] border border-[#D99B38] text-[#111111] text-xs font-extrabold hover:bg-[#F3E9D4]"
+                  >
+                    <QrCode className="w-4 h-4 text-[#9E2A2B]" />
+                    QR ትኬት አረጋግጥ
+                  </button>
+                  <button
+                    onClick={() => {
+                      setTab('lotteries');
+                      openCreateLottery();
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#9E2A2B] text-white text-xs font-bold hover:bg-[#7E1F20]"
+                  >
+                    <Plus className="w-4 h-4" />
+                    አዲስ ሎተሪ ፍጠር
+                  </button>
+                </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
+                  <thead className="bg-[#FAF5EB] text-[#111111] text-xs uppercase">
                     <tr>
                       <th className="p-3">የሎተሪ ስም</th>
                       <th className="p-3">ሁኔታ</th>
@@ -816,12 +833,12 @@ export default function AdminDashboardPage() {
                       <th className="p-3">CSV</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-neutral-100">
                     {data.lotteries.map((l) => (
-                      <tr key={l.id} className="hover:bg-slate-50">
-                        <td className="p-3 font-bold text-navy">{l.title}</td>
+                      <tr key={l.id} className="hover:bg-[#FAF5EB]/50">
+                        <td className="p-3 font-bold text-[#111111]">{l.title}</td>
                         <td className="p-3">
-                          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-navy">
+                          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FAF5EB] border border-[#D99B38]/50 text-[#111111]">
                             {l.status}
                           </span>
                         </td>
@@ -829,13 +846,13 @@ export default function AdminDashboardPage() {
                         <td className="p-3 font-semibold">
                           {l.sold_count || 0} / {l.target_tickets}
                         </td>
-                        <td className="p-3 font-bold text-emerald-700">
+                        <td className="p-3 font-bold text-[#9E2A2B]">
                           {(l.revenue || 0).toLocaleString()} ብር
                         </td>
                         <td className="p-3">
                           <a
                             href={`/api/admin/export?lotteryId=${l.id}`}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-navy underline"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#111111] underline hover:text-[#9E2A2B]"
                           >
                             <Download className="w-3.5 h-3.5" />
                             Excel/CSV
@@ -853,19 +870,19 @@ export default function AdminDashboardPage() {
         {/* ================= TAB 2: ORDERS & APPROVALS ================= */}
         {tab === 'orders' && (
           <div className="space-y-4">
-            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl p-4 shadow-sm border border-neutral-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="text"
                   value={orderSearch}
                   onChange={(e) => setOrderSearch(e.target.value)}
                   placeholder="በስም፣ ስልክ፣ ትኬት ቁጥር ፈልግ..."
-                  className="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-56 outline-none focus:border-navy"
+                  className="px-3.5 py-2 rounded-xl border border-neutral-300 text-sm w-full sm:w-56 outline-none focus:border-[#9E2A2B]"
                 />
                 <select
                   value={orderStatusFilter}
                   onChange={(e) => setOrderStatusFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+                  className="px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white"
                 >
                   <option value="ALL">ሁሉም ሁኔታዎች</option>
                   <option value="PENDING">PENDING (የሚጠብቁ)</option>
@@ -875,7 +892,7 @@ export default function AdminDashboardPage() {
                 <select
                   value={orderLotteryFilter}
                   onChange={(e) => setOrderLotteryFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+                  className="px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white"
                 >
                   <option value="ALL">ሁሉም ሎተሪዎች</option>
                   {data.lotteries.map((l) => (
@@ -886,17 +903,17 @@ export default function AdminDashboardPage() {
                 </select>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setShowOfflineModal(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#9E2A2B] text-white text-xs font-bold hover:bg-[#7E1F20]"
                 >
                   <Plus className="w-4 h-4" />
                   የወረቀት ትኬት መዝግብ
                 </button>
                 <a
                   href={`/api/admin/export${orderLotteryFilter !== 'ALL' ? `?lotteryId=${orderLotteryFilter}` : ''}`}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#111111] text-white text-xs font-bold hover:bg-[#2B2B2B]"
                 >
                   <Download className="w-4 h-4" />
                   CSV አውርድ
@@ -904,10 +921,117 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            {/* Mobile-Friendly Order Cards */}
+            <div className="md:hidden space-y-3">
+              {filteredOrders.map((o) => {
+                const smsBody = `ሰላም ${o.buyer_name}፣ ለ${data.settings.org_name} ሎተሪ የገዙት ትኬት ቁጥር (${(o.ticket_codes || []).join(', ')}) ተረጋግጧል!`;
+                return (
+                  <div key={o.id} className="bg-white rounded-2xl p-4 shadow-sm border border-neutral-200 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-xs font-mono text-neutral-400">#{o.id} • {o.lottery_title}</div>
+                        <div className="font-extrabold text-[#111111]">{o.buyer_name}</div>
+                        <div className="font-mono text-xs text-neutral-600">{o.phone}</div>
+                      </div>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
+                          o.status === 'APPROVED'
+                            ? 'bg-[#111111] text-white'
+                            : o.status === 'REJECTED'
+                            ? 'bg-[#9E2A2B] text-white'
+                            : 'bg-[#FAF5EB] border border-[#D99B38] text-[#111111]'
+                        }`}
+                      >
+                        {o.status}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#FAF5EB]/70 rounded-xl p-2.5">
+                      <span className="font-bold text-[#111111]">
+                        {o.ticket_count} ትኬት • <strong className="text-[#9E2A2B]">{o.total_amount.toLocaleString()} ብር</strong>
+                      </span>
+                      <span className="font-semibold text-neutral-700">{o.payment_method}</span>
+                    </div>
+
+                    {o.ticket_codes && o.ticket_codes.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {o.ticket_codes.map((code) => (
+                          <button
+                            key={code}
+                            type="button"
+                            onClick={() => {
+                              setVerifyQuery(code);
+                              setTab('verify');
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF5EB] border border-[#D99B38] text-[#9E2A2B] font-mono text-xs font-extrabold"
+                          >
+                            <QrCode className="w-3 h-3" />
+                            {code}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {o.has_receipt && (
+                        <button
+                          onClick={() => setReceiptOrderId(o.id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF5EB] border border-[#D99B38] text-[#111111] text-xs font-bold"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-[#9E2A2B]" />
+                          ደረሰኝ እይ
+                        </button>
+                      )}
+                      {o.status === 'PENDING' && (
+                        <>
+                          <button
+                            onClick={() => handleOrderAction(o.id, 'approve')}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#111111] text-white text-xs font-bold"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#F3D97E]" />
+                            አጽድቅ
+                          </button>
+                          <button
+                            onClick={() => handleOrderAction(o.id, 'reject')}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#9E2A2B] text-white text-xs font-bold"
+                          >
+                            <XCircle className="w-3.5 h-3.5" />
+                            ውድቅ
+                          </button>
+                        </>
+                      )}
+                      {o.status === 'APPROVED' && (
+                        <a
+                          href={`sms:${o.phone}?body=${encodeURIComponent(smsBody)}`}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#D99B38] text-[#111111] text-xs font-bold"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          SMS
+                        </a>
+                      )}
+                      <button
+                        onClick={() => handleDeleteOrder(o.id)}
+                        className="ml-auto p-1.5 rounded-lg text-neutral-400 hover:text-[#9E2A2B]"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+              {filteredOrders.length === 0 && (
+                <div className="bg-white rounded-2xl p-8 text-center text-neutral-500 text-sm border border-neutral-200">
+                  ምንም ትዕዛዝ አልተገኘም።
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
+                  <thead className="bg-[#FAF5EB] text-[#111111] text-xs uppercase">
                     <tr>
                       <th className="p-3">#</th>
                       <th className="p-3">ገዢ እና ስልክ</th>
@@ -918,32 +1042,32 @@ export default function AdminDashboardPage() {
                       <th className="p-3 text-right">እርምጃዎች</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-neutral-100">
                     {filteredOrders.map((o) => {
                       const smsBody = `ሰላም ${o.buyer_name}፣ ለ${data.settings.org_name} ሎተሪ የገዙት ትኬት ቁጥር (${(o.ticket_codes || []).join(', ')}) ተረጋግጧል!`;
                       return (
-                        <tr key={o.id} className="hover:bg-slate-50/70">
-                          <td className="p-3 font-mono text-xs text-slate-500">#{o.id}</td>
+                        <tr key={o.id} className="hover:bg-[#FAF5EB]/40">
+                          <td className="p-3 font-mono text-xs text-neutral-500">#{o.id}</td>
                           <td className="p-3">
-                            <div className="font-bold text-navy">{o.buyer_name}</div>
-                            <div className="font-mono text-xs text-slate-500">{o.phone}</div>
+                            <div className="font-bold text-[#111111]">{o.buyer_name}</div>
+                            <div className="font-mono text-xs text-neutral-500">{o.phone}</div>
                           </td>
                           <td className="p-3 text-xs max-w-[180px] truncate">{o.lottery_title}</td>
                           <td className="p-3">
                             <div className="font-bold">{o.ticket_count} ትኬት</div>
-                            <div className="text-xs text-emerald-700 font-semibold">
+                            <div className="text-xs text-[#9E2A2B] font-bold">
                               {o.total_amount.toLocaleString()} ብር
                             </div>
                           </td>
                           <td className="p-3 text-xs">
                             <div className="font-semibold">{o.payment_method}</div>
                             {o.transaction_ref && (
-                              <div className="font-mono text-slate-500">{o.transaction_ref}</div>
+                              <div className="font-mono text-neutral-500">{o.transaction_ref}</div>
                             )}
                             {o.has_receipt && (
                               <button
                                 onClick={() => setReceiptOrderId(o.id)}
-                                className="mt-1 inline-flex items-center gap-1 text-navy font-bold underline"
+                                className="mt-1 inline-flex items-center gap-1 text-[#9E2A2B] font-bold underline"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                                 ደረሰኝ እይ
@@ -954,17 +1078,30 @@ export default function AdminDashboardPage() {
                             <span
                               className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                 o.status === 'APPROVED'
-                                  ? 'bg-emerald-100 text-emerald-800'
+                                  ? 'bg-[#111111] text-white'
                                   : o.status === 'REJECTED'
-                                  ? 'bg-red-100 text-red-700'
-                                  : 'bg-amber-100 text-amber-800'
+                                  ? 'bg-[#9E2A2B] text-white'
+                                  : 'bg-[#FAF5EB] border border-[#D99B38] text-[#111111]'
                               }`}
                             >
                               {o.status}
                             </span>
                             {o.ticket_codes && o.ticket_codes.length > 0 && (
-                              <div className="font-mono text-xs text-navy font-bold mt-1">
-                                {o.ticket_codes.join(', ')}
+                              <div className="flex flex-wrap gap-1 mt-1.5">
+                                {o.ticket_codes.map((code) => (
+                                  <button
+                                    key={code}
+                                    type="button"
+                                    onClick={() => {
+                                      setVerifyQuery(code);
+                                      setTab('verify');
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FAF5EB] border border-[#D99B38]/60 text-[#9E2A2B] font-mono text-xs font-extrabold hover:bg-[#D99B38] hover:text-[#111111] transition"
+                                    title="QR እና ትኬት ለማረጋገጥ ይጫኑ"
+                                  >
+                                    {code}
+                                  </button>
+                                ))}
                               </div>
                             )}
                           </td>
@@ -973,14 +1110,14 @@ export default function AdminDashboardPage() {
                               <>
                                 <button
                                   onClick={() => handleOrderAction(o.id, 'approve')}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold"
                                 >
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-[#F3D97E]" />
                                   አጽድቅ
                                 </button>
                                 <button
                                   onClick={() => handleOrderAction(o.id, 'reject')}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#9E2A2B] hover:bg-[#7E1F20] text-white text-xs font-bold"
                                 >
                                   <XCircle className="w-3.5 h-3.5" />
                                   ውድቅ
@@ -990,7 +1127,7 @@ export default function AdminDashboardPage() {
                             {o.status === 'APPROVED' && (
                               <a
                                 href={`sms:${o.phone}?body=${encodeURIComponent(smsBody)}`}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#D99B38] hover:bg-[#C98A2C] text-[#111111] text-xs font-bold"
                                 title="በስልክ SMS ላክ"
                               >
                                 <MessageSquare className="w-3.5 h-3.5" />
@@ -999,7 +1136,7 @@ export default function AdminDashboardPage() {
                             )}
                             <button
                               onClick={() => handleDeleteOrder(o.id)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50"
+                              className="p-1.5 rounded-lg text-neutral-400 hover:text-[#9E2A2B] hover:bg-red-50"
                               title="Delete"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1010,7 +1147,7 @@ export default function AdminDashboardPage() {
                     })}
                     {filteredOrders.length === 0 && (
                       <tr>
-                        <td colSpan={7} className="p-8 text-center text-slate-500">
+                        <td colSpan={7} className="p-8 text-center text-neutral-500">
                           ምንም ትዕዛዝ አልተገኘም።
                         </td>
                       </tr>
@@ -1022,14 +1159,26 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* ================= TAB 3: LOTTERIES, PRIZES & WINNERS ================= */}
+        {/* ================= TAB 3: QR TICKET VERIFIER ================= */}
+        {tab === 'verify' && (
+          <AdminQrVerifier
+            orgName={data.settings.org_name}
+            initialQuery={verifyQuery}
+            onJumpToOrder={(code) => {
+              setOrderSearch(code);
+              setTab('orders');
+            }}
+          />
+        )}
+
+        {/* ================= TAB 4: LOTTERIES, PRIZES & WINNERS ================= */}
         {tab === 'lotteries' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-extrabold text-navy">ሁሉም ሎተሪዎች (ፍጠር፣ ሰይም፣ አስተካክል፣ ደምስስ)</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xl font-extrabold text-[#111111]">ሁሉም ሎተሪዎች (ፍጠር፣ ሰይም፣ አስተካክል፣ ደምስስ)</h2>
               <button
                 onClick={openCreateLottery}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-sm font-bold shadow"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white text-sm font-bold shadow-sm"
               >
                 <Plus className="w-4 h-4" />
                 አዲስ ሎተሪ ፍጠር
@@ -1041,7 +1190,7 @@ export default function AdminDashboardPage() {
                 <div
                   key={lot.id}
                   className={`bg-white rounded-2xl p-5 shadow-sm border-2 space-y-4 ${
-                    lot.is_featured ? 'border-gold' : 'border-slate-200'
+                    lot.is_featured ? 'border-[#D99B38]' : 'border-neutral-200'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -1050,66 +1199,69 @@ export default function AdminDashboardPage() {
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                             lot.status === 'ACTIVE'
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-[#111111] text-white'
                               : lot.status === 'COMPLETED'
-                              ? 'bg-blue-100 text-blue-800'
-                              : 'bg-slate-200 text-slate-700'
+                              ? 'bg-[#D99B38] text-[#111111]'
+                              : 'bg-neutral-200 text-neutral-700'
                           }`}
                         >
                           {lot.status}
                         </span>
                         {lot.is_featured && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-gold/25 text-navy">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FAF5EB] border border-[#D99B38] text-[#111111]">
                             ★ ዋና (Featured)
                           </span>
                         )}
-                        <span className="font-mono text-xs text-slate-500">
+                        <span className="font-mono text-xs text-neutral-500">
                           Prefix: {lot.ticket_prefix || 'የለም'}
                           {lot.start_number !== null && lot.start_number !== undefined
                             ? ` (${lot.start_number}-${lot.end_number ?? '∞'})`
                             : ''}
                         </span>
                       </div>
-                      <h3 className="text-lg font-extrabold text-navy mt-1.5">{lot.title}</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">{lot.subtitle}</p>
+                      <h3 className="text-lg font-extrabold text-[#111111] mt-1.5">{lot.title}</h3>
+                      {lot.subtitle && <p className="text-xs text-neutral-500 mt-0.5">{lot.subtitle}</p>}
+                      <p className="text-xs text-[#9E2A2B] font-bold mt-1">
+                        📅 {formatEthiopianDate(lot.draw_date, true)} {lot.draw_location ? `• ${lot.draw_location}` : ''}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-center bg-parchment rounded-xl p-3 text-xs">
+                  <div className="grid grid-cols-3 gap-2 text-center bg-[#FAF5EB] rounded-xl p-3 text-xs">
                     <div>
-                      <div className="text-slate-500">ዋጋ</div>
-                      <div className="font-extrabold text-navy">{lot.ticket_price} ብር</div>
+                      <div className="text-neutral-500">ዋጋ</div>
+                      <div className="font-extrabold text-[#111111]">{lot.ticket_price} ብር</div>
                     </div>
                     <div>
-                      <div className="text-slate-500">የተሸጠ / ግብ</div>
-                      <div className="font-extrabold text-emerald-700">
+                      <div className="text-neutral-500">የተሸጠ / ግብ</div>
+                      <div className="font-extrabold text-[#111111]">
                         {lot.sold_count || 0} / {lot.target_tickets}
                       </div>
                     </div>
                     <div>
-                      <div className="text-slate-500">ሽልማቶች</div>
-                      <div className="font-extrabold text-burgundy">{lot.prizes?.length || 0}</div>
+                      <div className="text-neutral-500">ሽልማቶች</div>
+                      <div className="font-extrabold text-[#9E2A2B]">{lot.prizes?.length || 0}</div>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <button
                       onClick={() => openEditLottery(lot)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs font-bold"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-[#111111] text-xs font-bold"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       አስተካክል / ሰይም
                     </button>
                     <button
                       onClick={() => setManageLotteryId(manageLotteryId === lot.id ? null : lot.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gold/25 hover:bg-gold/40 text-navy text-xs font-bold"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF5EB] border border-[#D99B38] hover:bg-[#F3E9D4] text-[#111111] text-xs font-bold"
                     >
-                      <Trophy className="w-3.5 h-3.5" />
+                      <Trophy className="w-3.5 h-3.5 text-[#9E2A2B]" />
                       ሽልማቶች እና አሸናፊዎች
                     </button>
                     <button
                       onClick={() => handleDeleteLottery(lot)}
-                      className="ml-auto inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold"
+                      className="ml-auto inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-[#9E2A2B] text-xs font-bold"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       ደምስስ
@@ -1121,15 +1273,15 @@ export default function AdminDashboardPage() {
 
             {/* Prize & Winner Manager Drawer for selected lottery */}
             {managedLottery && (
-              <div className="bg-white rounded-3xl p-6 shadow-md border-2 border-navy/20 space-y-8">
+              <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-[#D99B38]/70 space-y-8">
                 <div className="flex items-center justify-between border-b pb-4">
                   <div>
-                    <div className="text-xs font-bold text-gold-dark uppercase">የሎተሪ ዝርዝር ማስተዳደሪያ</div>
-                    <h3 className="text-xl font-extrabold text-navy">{managedLottery.title}</h3>
+                    <div className="text-xs font-bold text-[#9E2A2B] uppercase">የሎተሪ ዝርዝር ማስተዳደሪያ</div>
+                    <h3 className="text-xl font-extrabold text-[#111111]">{managedLottery.title}</h3>
                   </div>
                   <button
                     onClick={() => setManageLotteryId(null)}
-                    className="p-2 rounded-xl hover:bg-slate-100"
+                    className="p-2 rounded-xl hover:bg-neutral-100"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -1138,8 +1290,8 @@ export default function AdminDashboardPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   {/* PRIZES */}
                   <div className="space-y-4">
-                    <h4 className="font-extrabold text-navy flex items-center gap-2">
-                      <Trophy className="w-5 h-5 text-gold-dark" />
+                    <h4 className="font-extrabold text-[#111111] flex items-center gap-2">
+                      <Trophy className="w-5 h-5 text-[#D99B38]" />
                       ሽልማቶች ({managedLottery.prizes?.length || 0})
                     </h4>
 
@@ -1167,18 +1319,18 @@ export default function AdminDashboardPage() {
                                 ))}
                               </div>
                             ) : (
-                              <div className="w-14 h-14 rounded-xl bg-navy/10 border border-navy/15 flex items-center justify-center text-navy/50 shrink-0">
+                              <div className="w-14 h-14 rounded-xl bg-[#FAF5EB] border border-[#D99B38]/50 flex items-center justify-center text-[#9E2A2B] shrink-0">
                                 <Trophy className="w-6 h-6" />
                               </div>
                             )}
                             <div className="min-w-0">
-                              <div className="text-xs font-extrabold text-burgundy">
+                              <div className="text-xs font-extrabold text-[#9E2A2B]">
                                 {p.rank_label} ({p.winner_count} አሸናፊ)
                               </div>
-                              <div className="font-bold text-navy text-sm truncate">{p.title}</div>
-                              {p.description && <div className="text-xs text-slate-500 truncate">{p.description}</div>}
+                              <div className="font-bold text-[#111111] text-sm truncate">{p.title}</div>
+                              {p.description && <div className="text-xs text-neutral-500 truncate">{p.description}</div>}
                               {p.image_url?.includes('share.google') && (
-                                <div className="text-[11px] text-red-600 font-semibold">
+                                <div className="text-[11px] text-[#9E2A2B] font-semibold">
                                   ⚠️ share.google ሊንክ አይሰራም — Edit አድርገው «📷 ፎቶ ይምረጡ» ይጠቀሙ
                                 </div>
                               )}
@@ -1197,13 +1349,13 @@ export default function AdminDashboardPage() {
                                   sort_order: p.sort_order,
                                 })
                               }
-                              className="p-1.5 text-navy hover:bg-white rounded-lg"
+                              className="p-1.5 text-[#111111] hover:bg-white rounded-lg"
                             >
                               <Edit3 className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => handleDeletePrize(p.id)}
-                              className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
+                              className="p-1.5 text-[#9E2A2B] hover:bg-red-50 rounded-lg"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -1213,8 +1365,8 @@ export default function AdminDashboardPage() {
                       })}
                     </div>
 
-                    <form onSubmit={handleSavePrize} className="p-4 rounded-2xl bg-slate-50 border space-y-3">
-                      <div className="text-xs font-extrabold text-navy">
+                    <form onSubmit={handleSavePrize} className="p-4 rounded-2xl bg-[#FAF5EB]/60 border border-neutral-200 space-y-3">
+                      <div className="text-xs font-extrabold text-[#111111]">
                         {prizeForm.id ? 'ሽልማት አስተካክል' : '+ አዲስ ሽልማት ጨምር'}
                       </div>
                       <div className="grid grid-cols-2 gap-2.5">
@@ -1255,7 +1407,7 @@ export default function AdminDashboardPage() {
                             onChange={(e) => setPrizeForm({ ...prizeForm, image_url: e.target.value })}
                             className="flex-1 px-3 py-2 rounded-lg border text-sm bg-white"
                           />
-                          <label className="px-3 py-2 rounded-lg border border-navy/30 bg-white hover:bg-slate-100 text-xs font-bold text-navy cursor-pointer flex items-center justify-center shrink-0">
+                          <label className="px-3 py-2 rounded-lg border border-[#D99B38] bg-white hover:bg-[#FAF5EB] text-xs font-bold text-[#111111] cursor-pointer flex items-center justify-center shrink-0">
                             📷 ፎቶ ይምረጡ
                             <input
                               type="file"
@@ -1286,7 +1438,7 @@ export default function AdminDashboardPage() {
                       <div className="flex gap-2">
                         <button
                           type="submit"
-                          className="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold"
+                          className="px-4 py-2 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white text-xs font-bold"
                         >
                           {prizeForm.id ? 'አስቀምጥ' : 'ሽልማት ጨምር'}
                         </button>
@@ -1296,7 +1448,7 @@ export default function AdminDashboardPage() {
                             onClick={() =>
                               setPrizeForm({ id: 0, rank_label: '', title: '', description: '', winner_count: 1, image_url: '', sort_order: 1 })
                             }
-                            className="px-3 py-2 rounded-xl bg-slate-200 text-xs font-bold"
+                            className="px-3 py-2 rounded-xl bg-neutral-200 text-xs font-bold"
                           >
                             ሰርዝ
                           </button>
@@ -1308,11 +1460,11 @@ export default function AdminDashboardPage() {
                   {/* WINNERS & DIGITAL RANDOM DRAW */}
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-extrabold text-navy">🎉 አሸናፊዎች እና ዕጣ አውጪ</h4>
+                      <h4 className="font-extrabold text-[#111111]">🎉 አሸናፊዎች እና ዕጣ አውጪ</h4>
                       <button
                         type="button"
                         onClick={handlePickRandomWinner}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-light text-white text-xs font-extrabold shadow-lg transition hover:scale-[1.02]"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white text-xs font-extrabold shadow-sm transition"
                       >
                         <Dices className="w-4 h-4" />
                         ዕጣው ይውጣ (60 ሰከንድ)
@@ -1323,19 +1475,19 @@ export default function AdminDashboardPage() {
                       {(managedLottery.winners || []).map((w) => (
                         <div
                           key={w.id}
-                          className="p-3.5 rounded-xl bg-amber-50 border border-gold/50 flex items-center justify-between"
+                          className="p-3.5 rounded-xl bg-[#FAF5EB] border border-[#D99B38]/60 flex items-center justify-between"
                         >
                           <div>
-                            <div className="text-xs font-extrabold text-navy">
+                            <div className="text-xs font-extrabold text-[#111111]">
                               🏆 {w.rank_label} — {w.prize_title}
                             </div>
-                            <div className="font-mono font-extrabold text-burgundy text-base">
-                              {w.ticket_code} <span className="font-sans text-xs text-slate-600">({w.winner_name})</span>
+                            <div className="font-mono font-extrabold text-[#9E2A2B] text-base">
+                              {w.ticket_code} <span className="font-sans text-xs text-neutral-600">({w.winner_name})</span>
                             </div>
                           </div>
                           <button
                             onClick={() => handleDeleteWinner(w.id)}
-                            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
+                            className="p-1.5 text-[#9E2A2B] hover:bg-red-50 rounded-lg"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1343,8 +1495,8 @@ export default function AdminDashboardPage() {
                       ))}
                     </div>
 
-                    <form onSubmit={handleAddWinner} className="p-4 rounded-2xl bg-slate-50 border space-y-3">
-                      <div className="text-xs font-extrabold text-navy">+ አሸናፊ ቁጥር ለጥፍ</div>
+                    <form onSubmit={handleAddWinner} className="p-4 rounded-2xl bg-[#FAF5EB]/60 border border-neutral-200 space-y-3">
+                      <div className="text-xs font-extrabold text-[#111111]">+ አሸናፊ ቁጥር ለጥፍ</div>
                       <div className="grid grid-cols-2 gap-2.5">
                         <input
                           required
@@ -1364,7 +1516,7 @@ export default function AdminDashboardPage() {
                       <div className="grid grid-cols-2 gap-2.5">
                         <input
                           required
-                          placeholder="አሸናፊ ትኬት ቁጥር (EE26-1001)"
+                          placeholder="አሸናፊ ትኬት ቁጥር (1500)"
                           value={winnerForm.ticket_code}
                           onChange={(e) => setWinnerForm({ ...winnerForm, ticket_code: e.target.value })}
                           className="px-3 py-2 rounded-lg border text-sm bg-white font-mono"
@@ -1378,7 +1530,7 @@ export default function AdminDashboardPage() {
                       </div>
                       <button
                         type="submit"
-                        className="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold"
+                        className="px-4 py-2 rounded-xl bg-[#111111] hover:bg-[#2B2B2B] text-white text-xs font-bold"
                       >
                         አሸናፊውን በዌብሳይት ለጥፍ
                       </button>
@@ -1390,44 +1542,44 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* ================= TAB 4: PAYMENT ACCOUNTS (CBE, TELEBIRR, ETC.) ================= */}
+        {/* ================= TAB 5: PAYMENT ACCOUNTS (CBE, TELEBIRR, ETC.) ================= */}
         {tab === 'accounts' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-3">
-              <h2 className="text-xl font-extrabold text-navy">የባንክ እና የቴሌብር አካውንቶች</h2>
+              <h2 className="text-xl font-extrabold text-[#111111]">የባንክ እና የቴሌብር አካውንቶች</h2>
               {data.accounts.map((acc) => (
                 <div
                   key={acc.id}
-                  className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between gap-4"
+                  className="bg-white rounded-2xl p-5 shadow-sm border border-neutral-200 flex items-center justify-between gap-4"
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-extrabold text-navy">{acc.provider_name}</span>
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                      <span className="font-extrabold text-[#111111]">{acc.provider_name}</span>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FAF5EB] text-[#111111] border border-[#D99B38]/50">
                         {acc.account_type}
                       </span>
                       {!acc.is_active && (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#9E2A2B] text-white">
                           ተደብቋል
                         </span>
                       )}
                     </div>
-                    <div className="font-mono text-lg font-extrabold text-burgundy mt-1">
+                    <div className="font-mono text-lg font-extrabold text-[#9E2A2B] mt-1">
                       {acc.account_number}
                     </div>
-                    <div className="text-xs text-slate-600">ባለቤት: {acc.account_holder}</div>
-                    {acc.instructions && <div className="text-xs text-slate-500 mt-1">{acc.instructions}</div>}
+                    <div className="text-xs text-neutral-600">ባለቤት: {acc.account_holder}</div>
+                    {acc.instructions && <div className="text-xs text-neutral-500 mt-1">{acc.instructions}</div>}
                   </div>
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => setAccountForm(acc)}
-                      className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy"
+                      className="p-2 rounded-xl bg-[#FAF5EB] hover:bg-[#F3E9D4] text-[#111111]"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleDeleteAccount(acc.id)}
-                      className="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600"
+                      className="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-[#9E2A2B]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1438,9 +1590,9 @@ export default function AdminDashboardPage() {
 
             <form
               onSubmit={handleSaveAccount}
-              className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4 h-fit"
+              className="bg-white rounded-2xl p-6 shadow-sm border border-neutral-200 space-y-4 h-fit"
             >
-              <h3 className="font-extrabold text-navy">
+              <h3 className="font-extrabold text-[#111111]">
                 {accountForm.id ? 'አካውንት አስተካክል' : '+ አዲስ ባንክ / ቴሌብር ጨምር'}
               </h3>
               <div>
@@ -1497,7 +1649,7 @@ export default function AdminDashboardPage() {
                   className="w-full px-3 py-2.5 rounded-xl border text-sm"
                 />
               </div>
-              <label className="flex items-center gap-2 text-sm font-semibold text-navy">
+              <label className="flex items-center gap-2 text-sm font-semibold text-[#111111]">
                 <input
                   type="checkbox"
                   checked={accountForm.is_active}
@@ -1508,7 +1660,7 @@ export default function AdminDashboardPage() {
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-navy text-white text-sm font-bold"
+                  className="flex-1 py-2.5 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white text-sm font-bold"
                 >
                   {accountForm.id ? 'ለውጡን አስቀምጥ' : 'አካውንት ጨምር'}
                 </button>
@@ -1527,7 +1679,7 @@ export default function AdminDashboardPage() {
                         sort_order: 1,
                       })
                     }
-                    className="px-4 py-2.5 rounded-xl bg-slate-200 text-sm font-bold"
+                    className="px-4 py-2.5 rounded-xl bg-neutral-200 text-sm font-bold"
                   >
                     ሰርዝ
                   </button>
@@ -1537,27 +1689,27 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* ================= TAB 5: FAQS ================= */}
+        {/* ================= TAB 6: FAQS ================= */}
         {tab === 'faqs' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-3">
-              <h2 className="text-xl font-extrabold text-navy">ተደጋጋሚ ጥያቄዎች (FAQ)</h2>
+              <h2 className="text-xl font-extrabold text-[#111111]">ተደጋጋሚ ጥያቄዎች (FAQ)</h2>
               {data.faqs.map((f) => (
-                <div key={f.id} className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex justify-between gap-4">
+                <div key={f.id} className="bg-white rounded-2xl p-5 shadow-sm border border-neutral-200 flex justify-between gap-4">
                   <div>
-                    <div className="font-bold text-navy">{f.question}</div>
-                    <p className="text-sm text-slate-600 mt-1">{f.answer}</p>
+                    <div className="font-bold text-[#111111]">{f.question}</div>
+                    <p className="text-sm text-neutral-600 mt-1">{f.answer}</p>
                   </div>
                   <div className="flex items-start gap-1">
                     <button
                       onClick={() => setFaqForm({ id: f.id, question: f.question, answer: f.answer, sort_order: f.sort_order })}
-                      className="p-2 rounded-lg bg-slate-100 text-navy"
+                      className="p-2 rounded-lg bg-[#FAF5EB] text-[#111111]"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleDeleteFaq(f.id)}
-                      className="p-2 rounded-lg bg-red-50 text-red-600"
+                      className="p-2 rounded-lg bg-red-50 text-[#9E2A2B]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1566,8 +1718,8 @@ export default function AdminDashboardPage() {
               ))}
             </div>
 
-            <form onSubmit={handleSaveFaq} className="bg-white rounded-2xl p-6 shadow-sm border space-y-4 h-fit">
-              <h3 className="font-extrabold text-navy">{faqForm.id ? 'ጥያቄ አስተካክል' : '+ አዲስ ጥያቄ ጨምር'}</h3>
+            <form onSubmit={handleSaveFaq} className="bg-white rounded-2xl p-6 shadow-sm border border-neutral-200 space-y-4 h-fit">
+              <h3 className="font-extrabold text-[#111111]">{faqForm.id ? 'ጥያቄ አስተካክል' : '+ አዲስ ጥያቄ ጨምር'}</h3>
               <input
                 required
                 placeholder="ጥያቄው"
@@ -1583,21 +1735,21 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setFaqForm({ ...faqForm, answer: e.target.value })}
                 className="w-full px-3 py-2.5 rounded-xl border text-sm"
               />
-              <button type="submit" className="w-full py-2.5 rounded-xl bg-navy text-white text-sm font-bold">
+              <button type="submit" className="w-full py-2.5 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white text-sm font-bold">
                 አስቀምጥ
               </button>
             </form>
           </div>
         )}
 
-        {/* ================= TAB 6: SITE SETTINGS & TELEGRAM ================= */}
+        {/* ================= TAB 7: SITE SETTINGS & TELEGRAM ================= */}
         {tab === 'settings' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <form
               onSubmit={handleSaveSettings}
-              className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5"
+              className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-neutral-200 space-y-5"
             >
-              <h2 className="text-xl font-extrabold text-navy">የድረ-ገጽ፣ ስልክ እና ቴሌግራም ቅንብሮች</h2>
+              <h2 className="text-xl font-extrabold text-[#111111]">የድረ-ገጽ፣ ስልክ እና ቴሌግራም ቅንብሮች</h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -1665,8 +1817,8 @@ export default function AdminDashboardPage() {
                     className="w-full px-3.5 py-2.5 rounded-xl border text-sm"
                   />
                 </div>
-                <div className="sm:col-span-2 p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
-                  <label className="block text-xs font-extrabold text-sky-900">
+                <div className="sm:col-span-2 p-4 rounded-2xl bg-[#FAF5EB] border border-[#D99B38]/60 space-y-2">
+                  <label className="block text-xs font-extrabold text-[#111111]">
                     የኮሚቴው ቴሌግራም ግሩፕ Chat ID (ደረሰኞች የሚላኩበት)
                   </label>
                   <input
@@ -1675,7 +1827,7 @@ export default function AdminDashboardPage() {
                     onChange={(e) => setSettingsForm({ ...settingsForm, telegram_admin_chat_id: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border bg-white text-sm font-mono"
                   />
-                  <p className="text-[11px] text-sky-800">
+                  <p className="text-[11px] text-neutral-700">
                     @endaeyesuslottery_bot ን ወደ ኮሚቴው Private Group ጨምረው Admin ያድርጉትና ግሩፑ ውስጥ <code>/chatid</code> ብለው ሲጽፉ Chat ID ውን ይነግርዎታል።
                   </p>
                 </div>
@@ -1710,16 +1862,16 @@ export default function AdminDashboardPage() {
                     : 'var(--font-ethiopic)';
 
                 return (
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                  <div className="p-4 rounded-2xl bg-[#FAF5EB]/50 border border-neutral-200 space-y-4">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <div className="text-sm font-extrabold text-navy">🎨 የድረ-ገጹ ገጽታ፣ ቀለም እና ፊደል (UI/UX & Font)</div>
-                        <div className="text-xs text-slate-500">የአማርኛ/ትግርኛ ፊደል ዓይነት፣ ክብደት፣ መጠን እና ቀለሞችን ያስተካክሉ</div>
+                        <div className="text-sm font-extrabold text-[#111111]">🎨 የድረ-ገጹ ገጽታ፣ ቀለም እና ፊደል (UI/UX & Font)</div>
+                        <div className="text-xs text-neutral-500">የአማርኛ/ትግርኛ ፊደል ዓይነት፣ ክብደት፣ መጠን እና ቀለሞችን ያስተካክሉ</div>
                       </div>
                       <button
                         type="button"
                         onClick={() => updateTheme(DEFAULT_THEME)}
-                        className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 shrink-0"
+                        className="px-3 py-1.5 rounded-lg border border-neutral-300 bg-white hover:bg-[#FAF5EB] text-xs font-bold text-[#111111] shrink-0"
                       >
                         ወደ ነባሪ መልስ (Default)
                       </button>
@@ -1727,7 +1879,7 @@ export default function AdminDashboardPage() {
 
                     {/* Presets */}
                     <div>
-                      <label className="block text-xs font-bold text-slate-600 mb-1.5">ዝግጁ ገጽታዎች (Theme Presets)</label>
+                      <label className="block text-xs font-bold text-neutral-600 mb-1.5">ዝግጁ ገጽታዎች (Theme Presets)</label>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {(Object.keys(THEME_PRESETS) as Array<keyof typeof THEME_PRESETS>).map((key) => {
                           const preset = THEME_PRESETS[key];
@@ -1738,7 +1890,7 @@ export default function AdminDashboardPage() {
                               type="button"
                               onClick={() => updateTheme({ preset: key, ...preset.colors })}
                               className={`p-2 rounded-xl border text-left transition ${
-                                active ? 'border-navy ring-2 ring-navy/20 bg-white' : 'border-slate-200 bg-white hover:border-slate-300'
+                                active ? 'border-[#9E2A2B] ring-2 ring-[#9E2A2B]/20 bg-white' : 'border-neutral-200 bg-white hover:border-neutral-300'
                               }`}
                             >
                               <div className="flex items-center gap-1 mb-1">
@@ -1746,7 +1898,7 @@ export default function AdminDashboardPage() {
                                 <span className="w-3.5 h-3.5 rounded-full border" style={{ backgroundColor: preset.colors.accentColor }} />
                                 <span className="w-3.5 h-3.5 rounded-full border" style={{ backgroundColor: preset.colors.secondaryColor }} />
                               </div>
-                              <div className="text-[11px] font-bold text-navy truncate">{preset.label}</div>
+                              <div className="text-[11px] font-bold text-[#111111] truncate">{preset.label}</div>
                             </button>
                           );
                         })}
@@ -1856,19 +2008,19 @@ export default function AdminDashboardPage() {
 
               <button
                 type="submit"
-                className="px-6 py-3 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm shadow"
+                className="px-6 py-3 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white font-bold text-sm shadow"
               >
                 ሁሉንም ቅንብሮች አስቀምጥ
               </button>
             </form>
 
             {/* 1-Click Telegram Webhook Setup Card */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4 h-fit">
-              <h3 className="font-extrabold text-navy flex items-center gap-2">
-                <Send className="w-5 h-5 text-sky-600" />
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-neutral-200 space-y-4 h-fit">
+              <h3 className="font-extrabold text-[#111111] flex items-center gap-2">
+                <Send className="w-5 h-5 text-[#9E2A2B]" />
                 Telegram Bot Webhook ማገናኛ
               </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-neutral-600 leading-relaxed">
                 ዌብሳይቱን ወደ <strong>Vercel</strong> ከሰቀሉ በኋላ፣ በቴሌግራም ግሩፕ ላይ ያሉት «✅ አጽድቅ / ❌ ውድቅ» ቁልፎች እንዲሰሩ የVercel ሊንክዎን እዚህ አስገብተው አንድ ጊዜ ይጫኑ፦
               </p>
               <input
@@ -1880,7 +2032,7 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={handleRegisterWebhook}
-                className="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm"
+                className="w-full py-2.5 rounded-xl bg-[#111111] hover:bg-[#2B2B2B] text-white font-bold text-sm"
               >
                 Webhook አገናኝ
               </button>
@@ -1897,7 +2049,7 @@ export default function AdminDashboardPage() {
             className="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="text-lg font-extrabold text-navy">
+              <h3 className="text-lg font-extrabold text-[#111111]">
                 {editingLottery ? 'ሎተሪ አስተካክል' : 'አዲስ ሎተሪ ፍጠር'}
               </h3>
               <button type="button" onClick={() => setShowLotteryModal(false)}>
@@ -2038,7 +2190,7 @@ export default function AdminDashboardPage() {
                 </select>
               </div>
               <div className="flex items-center pt-5">
-                <label className="flex items-center gap-2 font-bold text-navy cursor-pointer">
+                <label className="flex items-center gap-2 font-bold text-[#111111] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={lotteryForm.is_featured}
@@ -2053,174 +2205,14 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setShowLotteryModal(false)}
-                className="px-4 py-2.5 rounded-xl bg-slate-200 text-sm font-bold"
+                className="px-4 py-2.5 rounded-xl bg-neutral-200 text-[#111111] text-sm font-bold"
               >
                 ሰርዝ
               </button>
-              {/* UI/UX Theme, Colors & Ethiopic Typography */}
-              {(() => {
-                const tc: ThemeConfig = normalizeThemeConfig(settingsForm.theme_config);
-                const updateTheme = (patch: Partial<ThemeConfig>) =>
-                  setSettingsForm((prev) => ({
-                    ...prev,
-                    theme_config: { ...normalizeThemeConfig(prev.theme_config), ...patch },
-                  }));
-                const previewFont =
-                  tc.ethiopicFont === 'abyssinica'
-                    ? 'var(--font-abyssinica)'
-                    : tc.ethiopicFont === 'noto-serif'
-                    ? 'var(--font-ethiopic-serif)'
-                    : 'var(--font-ethiopic)';
-
-                return (
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-sm font-extrabold text-navy">🎨 የድረ-ገጹ ገጽታ፣ ቀለም እና ፊደል (UI/UX & Font)</div>
-                        <div className="text-xs text-slate-500">የአማርኛ/ትግርኛ ፊደል ዓይነት፣ ክብደት፣ መጠን እና ቀለሞችን ያስተካክሉ</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => updateTheme(DEFAULT_THEME)}
-                        className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 shrink-0"
-                      >
-                        ወደ ነባሪ መልስ (Default)
-                      </button>
-                    </div>
-
-                    {/* Presets */}
-                    <div>
-                      <label className="block text-xs font-bold text-slate-600 mb-1.5">ዝግጁ ገጽታዎች (Theme Presets)</label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {(Object.keys(THEME_PRESETS) as Array<keyof typeof THEME_PRESETS>).map((key) => {
-                          const preset = THEME_PRESETS[key];
-                          const active = tc.preset === key;
-                          return (
-                            <button
-                              key={key}
-                              type="button"
-                              onClick={() => updateTheme({ preset: key, ...preset.colors })}
-                              className={`p-2 rounded-xl border text-left transition ${
-                                active ? 'border-navy ring-2 ring-navy/20 bg-white' : 'border-slate-200 bg-white hover:border-slate-300'
-                              }`}
-                            >
-                              <div className="flex items-center gap-1 mb-1">
-                                <span className="w-3.5 h-3.5 rounded-full border" style={{ backgroundColor: preset.colors.primaryColor }} />
-                                <span className="w-3.5 h-3.5 rounded-full border" style={{ backgroundColor: preset.colors.accentColor }} />
-                                <span className="w-3.5 h-3.5 rounded-full border" style={{ backgroundColor: preset.colors.secondaryColor }} />
-                              </div>
-                              <div className="text-[11px] font-bold text-navy truncate">{preset.label}</div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Custom Colors */}
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                      {(
-                        [
-                          ['primaryColor', 'ዋና ቀለም'],
-                          ['accentColor', 'የወርቅ/አክሰንት'],
-                          ['secondaryColor', 'ሁለተኛ ቀለም'],
-                          ['bgColor', 'የገጽ ጀርባ'],
-                          ['textColor', 'የጽሑፍ ቀለም'],
-                        ] as const
-                      ).map(([field, label]) => (
-                        <label key={field} className="block text-[11px] font-bold text-slate-600">
-                          {label}
-                          <div className="mt-1 flex items-center gap-1.5 bg-white border rounded-lg p-1">
-                            <input
-                              type="color"
-                              value={tc[field]}
-                              onChange={(e) => updateTheme({ preset: 'custom', [field]: e.target.value })}
-                              className="w-7 h-7 rounded cursor-pointer border-0 p-0"
-                            />
-                            <span className="text-[10px] font-mono text-slate-500">{tc[field]}</span>
-                          </div>
-                        </label>
-                      ))}
-                    </div>
-
-                    {/* Typography Controls */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-600 mb-1">የፊደል ዓይነት (Amharic / Tigrigna Font)</label>
-                        <select
-                          value={tc.ethiopicFont}
-                          onChange={(e) => updateTheme({ ethiopicFont: e.target.value as ThemeConfig['ethiopicFont'] })}
-                          className="w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold"
-                        >
-                          <option value="noto-sans">Noto Sans Ethiopic (ዘመናዊ — ነባሪ)</option>
-                          <option value="abyssinica">Abyssinica SIL (ባህላዊ የግዕዝ መጽሐፍ)</option>
-                          <option value="noto-serif">Noto Serif Ethiopic (ኦፊሴላዊ ሴሪፍ)</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold text-slate-600 mb-1">የርዕስ ውፍረት (Boldness)</label>
-                        <select
-                          value={tc.headingWeight}
-                          onChange={(e) => updateTheme({ headingWeight: e.target.value as ThemeConfig['headingWeight'] })}
-                          className="w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold"
-                        >
-                          <option value="normal">መደበኛ (Normal)</option>
-                          <option value="semibold">መካከለኛ (SemiBold)</option>
-                          <option value="bold">ወፍራም (Bold)</option>
-                          <option value="extrabold">በጣም ወፍራም (ExtraBold — ነባሪ)</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold text-slate-600 mb-1">የጽሑፍ መጠን (Text Size)</label>
-                        <select
-                          value={tc.fontSizeScale}
-                          onChange={(e) => updateTheme({ fontSizeScale: e.target.value as ThemeConfig['fontSizeScale'] })}
-                          className="w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold"
-                        >
-                          <option value="sm">ትንሽ (Small)</option>
-                          <option value="md">መካከለኛ (Medium — ነባሪ)</option>
-                          <option value="lg">ትልቅ (Large)</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* Live Preview */}
-                    <div
-                      className="rounded-xl p-4 border"
-                      style={{
-                        backgroundColor: tc.bgColor,
-                        color: tc.textColor,
-                        fontFamily: `${previewFont}, sans-serif`,
-                        fontSize: tc.fontSizeScale === 'sm' ? '14px' : tc.fontSizeScale === 'lg' ? '18px' : '16px',
-                      }}
-                    >
-                      <div className="text-[11px] uppercase tracking-wider opacity-70 mb-1">ቅድመ-ዕይታ (Live Preview)</div>
-                      <div
-                        style={{
-                          fontWeight:
-                            tc.headingWeight === 'normal'
-                              ? 400
-                              : tc.headingWeight === 'semibold'
-                              ? 600
-                              : tc.headingWeight === 'bold'
-                              ? 700
-                              : 800,
-                        }}
-                        className="text-lg"
-                      >
-                        እንዳ ኢየሱስ ግቢ ጉባኤ — በበረከት ይሳተፉ!
-                      </div>
-                      <div className="mt-2 inline-block px-3 py-1 rounded-lg text-xs font-bold text-white" style={{ backgroundColor: tc.primaryColor }}>
-                        የትኬት መግዣ ቁልፍ
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
               <button
                 type="submit"
                 disabled={savingLottery}
-                className="px-6 py-2.5 rounded-xl bg-navy text-white text-sm font-bold disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white text-sm font-bold disabled:opacity-50"
               >
                 {savingLottery ? 'በማስቀመጥ ላይ...' : 'አስቀምጥ'}
               </button>
@@ -2234,7 +2226,7 @@ export default function AdminDashboardPage() {
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <form onSubmit={handleCreateOfflineOrder} className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="font-extrabold text-navy">የወረቀት / በአካል ትኬት መመዝገቢያ</h3>
+              <h3 className="font-extrabold text-[#111111]">የወረቀት / በአካል ትኬት መመዝገቢያ</h3>
               <button type="button" onClick={() => setShowOfflineModal(false)}>
                 <X className="w-5 h-5" />
               </button>
@@ -2273,7 +2265,7 @@ export default function AdminDashboardPage() {
               onChange={(e) => setOfflineForm({ ...offlineForm, ticket_count: Number(e.target.value) || 1 })}
               className="w-full px-3.5 py-2.5 rounded-xl border text-sm"
             />
-            <button type="submit" className="w-full py-3 rounded-xl bg-navy text-white font-bold text-sm">
+            <button type="submit" className="w-full py-3 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white font-bold text-sm">
               መዝግብ እና ትኬት ቁጥር አውጣ
             </button>
           </form>
@@ -2291,15 +2283,15 @@ export default function AdminDashboardPage() {
             className="bg-white rounded-3xl max-w-lg w-full p-4 space-y-3 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <span className="font-bold text-navy text-sm">የክፍያ ደረሰኝ (Order #{receiptOrderId})</span>
-              <button onClick={() => setReceiptOrderId(null)} className="p-1.5 rounded-lg hover:bg-slate-100">
+              <span className="font-bold text-[#111111] text-sm">የክፍያ ደረሰኝ (Order #{receiptOrderId})</span>
+              <button onClick={() => setReceiptOrderId(null)} className="p-1.5 rounded-lg hover:bg-neutral-100">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <img
               src={`/api/admin/orders/${receiptOrderId}/receipt`}
               alt="Payment Receipt"
-              className="w-full max-h-[70vh] object-contain rounded-xl bg-slate-100"
+              className="w-full max-h-[70vh] object-contain rounded-xl bg-[#FAF5EB]"
             />
           </div>
         </div>
@@ -2307,16 +2299,16 @@ export default function AdminDashboardPage() {
 
       {/* ================= MODAL: 60-SECOND TRANSPARENT LIVE DRAW ================= */}
       {liveDraw.open && (
-        <div className="fixed inset-0 z-50 bg-navy-dark/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-gradient-to-b from-navy to-navy-dark border-2 border-gold/60 rounded-3xl max-w-xl w-full p-6 sm:p-8 text-white shadow-2xl space-y-6 text-center relative overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#111111] border-2 border-[#D99B38] rounded-3xl max-w-xl w-full p-6 sm:p-8 text-white shadow-2xl space-y-6 text-center relative overflow-hidden">
             <div className="flex items-center justify-between">
-              <span className="px-3 py-1 rounded-full bg-gold/20 border border-gold/40 text-gold-light text-xs font-extrabold">
+              <span className="px-3 py-1 rounded-full bg-[#FAF5EB] text-[#9E2A2B] text-xs font-extrabold">
                 🎲 ግልጽ የዲጂታል ዕጣ ማውጫ
               </span>
               <button
                 type="button"
                 onClick={() => setLiveDraw((prev) => ({ ...prev, open: false }))}
-                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200"
+                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white"
                 title="ዝጋ"
               >
                 <X className="w-5 h-5" />
@@ -2324,10 +2316,10 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="space-y-1">
-              <div className="text-sm font-bold text-gold-light">
+              <div className="text-sm font-bold text-[#F3D97E]">
                 {liveDraw.rankLabel} — {liveDraw.prizeTitle}
               </div>
-              <div className="text-xs text-slate-300">
+              <div className="text-xs text-neutral-300">
                 ጠቅላላ በዕጣው የተካተቱ ትኬቶች: <strong className="text-white">{liveDraw.totalEligible}</strong>
               </div>
             </div>
@@ -2335,21 +2327,21 @@ export default function AdminDashboardPage() {
             {/* Countdown Circle & Progress */}
             {liveDraw.phase === 'spinning' ? (
               <div className="space-y-3">
-                <div className="mx-auto w-24 h-24 rounded-full border-4 border-gold flex flex-col items-center justify-center bg-navy-dark/80 shadow-lg animate-pulse">
-                  <span className="text-3xl font-black text-gold-light font-mono leading-none">
+                <div className="mx-auto w-24 h-24 rounded-full border-4 border-[#D99B38] flex flex-col items-center justify-center bg-black shadow-lg">
+                  <span className="text-3xl font-black text-[#F3D97E] font-mono leading-none">
                     {liveDraw.secondsLeft}
                   </span>
-                  <span className="text-[10px] text-slate-300 uppercase tracking-wider">ሰከንድ</span>
+                  <span className="text-[10px] text-neutral-300 uppercase tracking-wider">ሰከንድ</span>
                 </div>
                 <div className="h-2.5 w-full rounded-full bg-white/10 overflow-hidden border border-white/10">
                   <div
-                    className="h-full gold-shimmer transition-all duration-1000 ease-linear"
+                    className="h-full bg-[#D99B38] transition-all duration-1000 ease-linear"
                     style={{ width: `${((60 - liveDraw.secondsLeft) / 60) * 100}%` }}
                   />
                 </div>
               </div>
             ) : (
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full gold-shimmer text-navy text-sm font-black shadow-lg">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D99B38] text-[#111111] text-sm font-black shadow-lg">
                 🏆 እንኳን ደስ አለዎት! አሸናፊው ተለይቷል!
               </div>
             )}
@@ -2358,7 +2350,7 @@ export default function AdminDashboardPage() {
             <div
               className={`rounded-2xl p-6 border-2 transition-all duration-500 ${
                 liveDraw.phase === 'revealed'
-                  ? 'bg-gradient-to-br from-amber-50 to-white text-navy border-gold animate-glow-gold scale-[1.02]'
+                  ? 'bg-white text-[#111111] border-[#D99B38]'
                   : 'bg-white/10 border-white/20 text-white'
               }`}
             >
@@ -2367,14 +2359,14 @@ export default function AdminDashboardPage() {
               </div>
               <div
                 className={`font-mono font-black tracking-wider ${
-                  liveDraw.phase === 'revealed' ? 'text-4xl sm:text-5xl text-burgundy' : 'text-3xl sm:text-4xl text-gold-light'
+                  liveDraw.phase === 'revealed' ? 'text-4xl sm:text-5xl text-[#9E2A2B]' : 'text-3xl sm:text-4xl text-[#F3D97E]'
                 }`}
               >
                 {liveDraw.displayTicket?.ticket_code || '---'}
               </div>
               <div
                 className={`mt-2 text-lg font-bold ${
-                  liveDraw.phase === 'revealed' ? 'text-navy' : 'text-slate-200'
+                  liveDraw.phase === 'revealed' ? 'text-[#111111]' : 'text-neutral-200'
                 }`}
               >
                 {liveDraw.displayTicket?.buyer_name || ''}
@@ -2383,7 +2375,7 @@ export default function AdminDashboardPage() {
 
             {liveDraw.phase === 'revealed' && (
               <div className="space-y-3 pt-1">
-                <div className="text-xs text-slate-200">
+                <div className="text-xs text-neutral-200">
                   {liveDraw.publishing
                     ? '⏳ ውጤቱን በማስቀመጥ እና ወደ ቴሌግራም በመላክ ላይ...'
                     : liveDraw.telegramSent
@@ -2393,7 +2385,7 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setLiveDraw((prev) => ({ ...prev, open: false }))}
-                  className="px-8 py-3 rounded-xl gold-shimmer text-navy font-extrabold text-sm shadow-lg"
+                  className="px-8 py-3 rounded-xl bg-[#D99B38] text-[#111111] font-extrabold text-sm shadow-lg"
                 >
                   ጨርስ እና ዝጋ
                 </button>
