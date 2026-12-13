@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, ReactNode } from 'react';
-import { Trophy, Maximize2, X, Ticket as TicketIcon, CheckCircle2, Eye } from 'lucide-react';
+import { Trophy, Maximize2, X, Ticket as TicketIcon, Eye } from 'lucide-react';
 import { Lottery, Prize } from '@/lib/types';
 import { dict, Lang } from '@/lib/i18n';
 import { parsePrizeImages, splitPrizeSpecs } from '@/lib/prizes';
@@ -86,10 +86,10 @@ function PrizeVisual({
       onError={() => onBroken(validImages[0])}
       className={`w-full h-full object-contain transition-transform duration-300 ease-out ${
         variant === 'hero'
-          ? 'p-3 sm:p-4 drop-shadow-[0_12px_20px_rgba(30,30,30,0.16)] group-hover:scale-105'
+          ? 'p-1 sm:p-2 group-hover:scale-[1.03]'
           : variant === 'modal'
-          ? 'p-3 max-h-64'
-          : 'p-2 sm:p-3 drop-shadow-[0_8px_14px_rgba(30,30,30,0.12)] group-hover:scale-105'
+          ? 'p-2 max-h-64'
+          : 'p-1.5 sm:p-2 group-hover:scale-[1.03]'
       }`}
     />
   );
@@ -159,8 +159,8 @@ export default function PrizesShowcase({ lottery, lang, heroSlot }: PrizesShowca
                   <span>{grandPrize.rank_label}</span>
                 </div>
 
-                {/* Laptop / Grand Prize Stage */}
-                <div className="h-52 sm:h-64 bg-gradient-to-br from-white via-[#FFFDF9] to-[#FAF5EB] flex items-center justify-center border-b border-[#C98A2C]/25">
+                {/* Laptop / Grand Prize Stage — maximized fit for visibility */}
+                <div className="h-60 sm:h-72 lg:h-80 bg-white flex items-center justify-center border-b border-[#C98A2C]/25 overflow-hidden">
                   <PrizeVisual
                     images={grandImages}
                     title={grandPrize.title}
@@ -182,20 +182,20 @@ export default function PrizesShowcase({ lottery, lang, heroSlot }: PrizesShowca
                   </div>
 
                   {grandSpecs.length > 1 ? (
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="grid grid-cols-2 gap-2 pt-1">
                       {grandSpecs.map((spec, idx) => (
-                        <span
+                        <div
                           key={idx}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF5EB] border border-[#C98A2C]/30 text-[#1E1E1E] text-[11px] sm:text-xs font-bold"
+                          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF5EB] border-l-[3px] border-[#9E2A2B] text-[#111111] text-xs font-extrabold"
                         >
-                          <CheckCircle2 className="w-3 h-3 text-[#9E2A2B] shrink-0" />
-                          {spec}
-                        </span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#D99B38] shrink-0" />
+                          <span className="truncate">{spec}</span>
+                        </div>
                       ))}
                     </div>
                   ) : (
                     grandPrize.description && (
-                      <p className="text-xs sm:text-sm text-slate-600">{grandPrize.description}</p>
+                      <p className="text-xs sm:text-sm text-neutral-700">{grandPrize.description}</p>
                     )
                   )}
                 </div>
@@ -229,14 +229,14 @@ export default function PrizesShowcase({ lottery, lang, heroSlot }: PrizesShowca
                       className={`absolute top-2 left-2 z-10 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold shadow-xs ${
                         i === 0
                           ? 'bg-[#9E2A2B] text-white'
-                          : 'bg-[#1E1E1E] text-[#F3D97E]'
+                          : 'bg-[#111111] text-white'
                       }`}
                     >
                       {prize.rank_label}
                     </span>
 
                     {isCombo && (
-                      <span className="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-full bg-[#D99B38] text-white text-[10px] font-extrabold shadow-xs">
+                      <span className="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-full bg-[#D99B38] text-[#111111] text-[10px] font-extrabold shadow-xs">
                         2 በ 1
                       </span>
                     )}
@@ -323,20 +323,20 @@ export default function PrizesShowcase({ lottery, lang, heroSlot }: PrizesShowca
                 </div>
 
                 {splitPrizeSpecs(selectedPrize.description).length > 1 ? (
-                  <div className="flex flex-wrap gap-2 pt-1">
+                  <div className="grid grid-cols-2 gap-2 pt-1">
                     {splitPrizeSpecs(selectedPrize.description).map((spec, idx) => (
-                      <span
+                      <div
                         key={idx}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF5EB] border border-[#C98A2C]/35 text-[#1E1E1E] text-xs font-bold"
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF5EB] border-l-[3px] border-[#9E2A2B] text-[#111111] text-xs font-extrabold"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#9E2A2B]" />
-                        {spec}
-                      </span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#D99B38] shrink-0" />
+                        <span className="truncate">{spec}</span>
+                      </div>
                     ))}
                   </div>
                 ) : (
                   selectedPrize.description && (
-                    <p className="text-sm text-slate-600 leading-relaxed">{selectedPrize.description}</p>
+                    <p className="text-sm text-neutral-700 leading-relaxed">{selectedPrize.description}</p>
                   )
                 )}
               </div>

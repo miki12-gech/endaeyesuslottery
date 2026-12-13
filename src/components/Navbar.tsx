@@ -16,7 +16,7 @@ export default function Navbar({ orgName, lang, setLang }: NavbarProps) {
   const t = dict[lang];
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 text-[#1E1E1E] shadow-xs">
+    <header className="sticky top-0 z-40 bg-white border-b border-neutral-200 text-[#111111] shadow-xs">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 group">
           <div className="w-10 h-10 rounded-full bg-white p-0.5 border border-[#C98A2C]/60 shadow-sm overflow-hidden group-hover:scale-105 transition shrink-0">

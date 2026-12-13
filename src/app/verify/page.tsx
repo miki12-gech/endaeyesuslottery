@@ -19,11 +19,11 @@ export default async function VerifyPage({
   }
 
   return (
-    <div className="min-h-screen bg-parchment py-10 px-4">
+    <div className="min-h-screen bg-white py-10 px-4">
       <div className="max-w-4xl mx-auto space-y-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-sm font-bold text-navy hover:text-gold-dark transition"
+          className="inline-flex items-center gap-2 text-sm font-bold text-[#111111] hover:text-[#9E2A2B] transition"
         >
           <ArrowLeft className="w-4 h-4" />
           ወደ ዋናው ገጽ ተመለስ

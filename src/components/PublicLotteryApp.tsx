@@ -78,7 +78,7 @@ export default function PublicLotteryApp({
   } as React.CSSProperties;
 
   return (
-    <div style={themeStyle} className="min-h-screen flex flex-col bg-[#FAF8F4]">
+    <div style={themeStyle} className="min-h-screen flex flex-col bg-white overflow-x-clip">
       <Navbar orgName={settings.org_name} lang={lang} setLang={setLang} />
 
       {/* HERO + INTEGRATED 5 REWARDS (Diagonal White Layout matching ticket.jpg palette) */}
@@ -87,7 +87,7 @@ export default function PublicLotteryApp({
           lottery={currentLottery}
           lang={lang}
           heroSlot={
-            <div className="text-center lg:text-left space-y-5">
+            <div className="text-center lg:text-left space-y-4">
               {lotteries.length > 1 && (
                 <div className="flex flex-wrap justify-center lg:justify-start gap-2">
                   {lotteries.map((lot) => (
@@ -97,7 +97,7 @@ export default function PublicLotteryApp({
                       className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
                         currentLottery.id === lot.id
                           ? 'bg-[#9E2A2B] text-white border-[#9E2A2B] shadow-xs'
-                          : 'bg-white text-slate-700 border-slate-300 hover:border-[#C98A2C]'
+                          : 'bg-white text-[#111111] border-neutral-300 hover:border-[#D99B38]'
                       }`}
                     >
                       {lot.title} {lot.status === 'COMPLETED' ? '(ተጠናቋል)' : ''}
@@ -106,31 +106,32 @@ export default function PublicLotteryApp({
                 </div>
               )}
 
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 <h1
-                  className={`text-4xl sm:text-5xl lg:text-6xl ${headingWeightClass} tracking-tight leading-tight text-[#D99B38]`}
+                  className={`text-[clamp(2.2rem,9.2vw,3.75rem)] whitespace-nowrap ${headingWeightClass} tracking-tight leading-tight text-[#D99B38]`}
                   style={{ textShadow: '2px 2px 0px #5C2E14' }}
                 >
                   {currentLottery.title}
                 </h1>
 
-                <p className="text-sm sm:text-base lg:text-lg text-slate-700 leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium">
+                <p className="text-[15px] sm:text-lg text-[#262626] leading-relaxed max-w-xl mx-auto lg:mx-0 font-semibold">
                   {currentLottery.description || currentLottery.subtitle || settings.hero_tagline}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
+              {/* Visible on large screens; on mobile/tablet moved to the always-visible bottom footer */}
+              <div className="hidden lg:flex flex-wrap items-center gap-2.5 pt-1">
                 {currentLottery.status === 'ACTIVE' && (
                   <a
                     href="#buy"
-                    className="px-5 py-2.5 sm:px-7 sm:py-3 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white font-extrabold text-xs sm:text-sm shadow-sm transition text-center"
+                    className="px-7 py-3 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white font-extrabold text-sm shadow-sm transition text-center"
                   >
                     {t.buyNow}
                   </a>
                 )}
                 <a
                   href="#verify"
-                  className="px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl bg-white hover:bg-[#FAF5EB] text-[#1E1E1E] font-bold text-xs sm:text-sm border border-[#C98A2C]/80 transition text-center"
+                  className="px-6 py-3 rounded-xl bg-white hover:bg-[#FAF5EB] text-[#111111] font-bold text-sm border border-[#D99B38] transition text-center"
                 >
                   {t.verifyMyTicket}
                 </a>
@@ -139,9 +140,9 @@ export default function PublicLotteryApp({
           }
         />
       ) : (
-        <section className="bg-white border-b border-slate-200 py-14 px-4 text-center space-y-3">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1E1E1E]">{settings.org_name}</h1>
-          <p className="text-slate-600 max-w-xl mx-auto">{t.noActiveLottery}</p>
+        <section className="bg-white border-b border-neutral-200 py-14 px-4 text-center space-y-3">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#111111]">{settings.org_name}</h1>
+          <p className="text-neutral-600 max-w-xl mx-auto">{t.noActiveLottery}</p>
         </section>
       )}
 
@@ -239,28 +240,28 @@ export default function PublicLotteryApp({
         {/* FAQ ACCORDION */}
         {faqs.length > 0 && (
           <section id="faq" className="scroll-mt-24 max-w-3xl mx-auto space-y-6">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-navy text-center">{t.faqTitle}</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111111] text-center">{t.faqTitle}</h2>
             <div className="space-y-3">
               {faqs.map((faq) => {
                 const isOpen = openFaq === faq.id;
                 return (
                   <div
                     key={faq.id}
-                    className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm"
+                    className="bg-white rounded-2xl border border-neutral-200 overflow-hidden shadow-sm"
                   >
                     <button
                       onClick={() => setOpenFaq(isOpen ? null : faq.id)}
-                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-navy text-sm sm:text-base"
+                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-[#111111] text-sm sm:text-base"
                     >
                       <span>{faq.question}</span>
                       <ChevronDown
-                        className={`w-5 h-5 text-gold-dark shrink-0 transition-transform ${
+                        className={`w-5 h-5 text-[#9E2A2B] shrink-0 transition-transform ${
                           isOpen ? 'rotate-180' : ''
                         }`}
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                      <div className="px-5 pb-5 text-sm text-neutral-700 leading-relaxed border-t border-neutral-100 pt-3">
                         {faq.answer}
                       </div>
                     )}
@@ -273,28 +274,28 @@ export default function PublicLotteryApp({
       </main>
 
       {/* FOOTER */}
-      <footer className="bg-[#1E1E1E] text-slate-300 mt-12 pb-20 md:pb-0 border-t border-[#C98A2C]/35">
+      <footer className="bg-[#FAF5EB] text-[#111111] mt-12 pb-24 lg:pb-0 border-t-2 border-[#D99B38]/60">
         <div className="max-w-6xl mx-auto px-4 py-9 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
           <div className="space-y-2">
-            <h4 className="font-extrabold text-white text-base">{settings.org_name}</h4>
+            <h4 className="font-extrabold text-[#111111] text-base">{settings.org_name}</h4>
             {settings.location_text && (
-              <div className="flex items-center gap-2 text-xs text-slate-400">
-                <MapPin className="w-4 h-4 text-[#D99B38] shrink-0" />
+              <div className="flex items-center gap-2 text-xs text-neutral-700 font-medium">
+                <MapPin className="w-4 h-4 text-[#9E2A2B] shrink-0" />
                 {settings.location_text}
               </div>
             )}
           </div>
 
           <div className="space-y-2">
-            <h4 className="font-bold text-[#F3D97E]">{t.contactTitle}</h4>
+            <h4 className="font-extrabold text-[#9E2A2B]">{t.contactTitle}</h4>
             {settings.support_phone_1 && (
-              <a href={`tel:${settings.support_phone_1}`} className="flex items-center gap-2 hover:text-white">
+              <a href={`tel:${settings.support_phone_1}`} className="flex items-center gap-2 text-[#111111] font-semibold hover:text-[#9E2A2B]">
                 <Phone className="w-4 h-4 text-[#D99B38]" />
                 {settings.support_phone_1}
               </a>
             )}
             {settings.support_phone_2 && (
-              <a href={`tel:${settings.support_phone_2}`} className="flex items-center gap-2 hover:text-white">
+              <a href={`tel:${settings.support_phone_2}`} className="flex items-center gap-2 text-[#111111] font-semibold hover:text-[#9E2A2B]">
                 <Phone className="w-4 h-4 text-[#D99B38]" />
                 {settings.support_phone_2}
               </a>
@@ -302,28 +303,28 @@ export default function PublicLotteryApp({
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-bold text-[#F3D97E]">ቴሌግራም</h4>
+            <h4 className="font-extrabold text-[#9E2A2B]">ቴሌግራም</h4>
             {settings.telegram_channel_url && (
               <a
                 href={settings.telegram_channel_url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white hover:bg-[#9E2A2B] transition font-semibold text-xs"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white transition font-bold text-xs shadow-sm"
               >
                 <Send className="w-4 h-4" />
                 የቴሌግራም ቻናል / ቦት ይቀላቀሉ
               </a>
             )}
-            <div className="text-xs text-slate-500 pt-1">
+            <div className="text-xs text-neutral-600 pt-1">
               © {new Date().getFullYear()} {settings.org_name}
             </div>
           </div>
         </div>
       </footer>
 
-      {/* MOBILE STICKY QUICK ACTION BAR */}
+      {/* ALWAYS-VISIBLE MOBILE/SMALL-SCREEN STICKY FOOTER ACTION BAR */}
       {currentLottery && (
-        <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.08)]">
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t-2 border-[#D99B38]/60 px-3 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
           <div className="flex items-center gap-2 max-w-md mx-auto">
             {currentLottery.status === 'ACTIVE' && (
               <a
@@ -336,7 +337,7 @@ export default function PublicLotteryApp({
             )}
             <a
               href="#verify"
-              className="inline-flex items-center justify-center gap-1.5 py-3 px-3.5 rounded-xl bg-[#FAF5EB] border border-[#C98A2C]/60 text-[#1E1E1E] font-bold text-xs shadow-xs active:scale-[0.98] transition shrink-0"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-[#FAF5EB] border border-[#D99B38] text-[#111111] font-extrabold text-xs shadow-xs active:scale-[0.98] transition"
             >
               <Search className="w-4 h-4 text-[#9E2A2B] shrink-0" />
               <span>{t.verifyMyTicket}</span>

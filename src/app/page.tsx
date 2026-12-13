@@ -10,7 +10,7 @@ const DEFAULT_SETTINGS: SiteSettings = {
   id: 1,
   org_name: 'እንዳ ኢየሱስ ግቢ ጉባኤ',
   org_subtitle: '',
-  hero_tagline: 'በበረከት ይሳተፉ — የግቢ ጉባኤውን መንፈሳዊ አገልግሎት ይደግፉ',
+  hero_tagline: 'ከበረከቱ ይሳተፉ — የግቢ ጉባኤውን መንፈሳዊ አገልግሎት ይደግፉ',
   about_text: 'እባክዎ መጀመሪያ በTerminal ውስጥ "npm run db:init" በማስኬድ ዳታቤዙን ያስጀምሩ።',
   support_phone_1: '',
   support_phone_2: '',

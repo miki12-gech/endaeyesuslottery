@@ -48,7 +48,18 @@ export function formatEthiopianDate(input: string | Date | undefined | null, inc
 
   if (!includeTime) return base;
 
-  const hh = String(eat.getUTCHours()).padStart(2, '0');
+  const eatHour = eat.getUTCHours();
+  const ethHour = ((eatHour - 6 + 12) % 12) || 12;
+  const period =
+    eatHour >= 6 && eatHour < 12
+      ? 'ጠዋት'
+      : eatHour >= 12 && eatHour < 18
+      ? 'ቀን'
+      : eatHour >= 18
+      ? 'ማታ'
+      : 'ሌሊት';
+
+  const hh = String(ethHour).padStart(2, '0');
   const mm = String(eat.getUTCMinutes()).padStart(2, '0');
-  return `${base} • ${hh}:${mm}`;
+  return `${base} • ${period} ${hh}:${mm}`;
 }

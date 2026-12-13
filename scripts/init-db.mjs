@@ -172,8 +172,8 @@ async function init() {
         1500,
         150,
         3000,
-        '2027-01-06T12:00:00Z',
-        'መቐለ ዩኒቨርሲቲ፣ እንዳ ኢየሱስ ግቢ ጉባኤ አዳራሽ',
+        '2027-01-06T17:30:00Z',
+        'እንዳ ኢየሱስ ግቢ ጉባኤ',
         'ACTIVE',
         TRUE
       )
@@ -183,10 +183,10 @@ async function init() {
 
     await sql`
       INSERT INTO prizes (lottery_id, rank_label, title, description, winner_count, image_url, sort_order) VALUES
-      (${lotteryId}, '1ኛ ዕጣ', 'HP EliteBook ላፕቶፕ', '10th Generation • Intel® Core™ i7 • 16 GB RAM • 512 GB SSD', 1, '/pc.jpg', 1),
-      (${lotteryId}, '2ኛ ዕጣ', 'የመዝሙር ክራር', 'ጥራት ያለው የመዝሙር ክራር', 1, '/ክራር.png', 2),
-      (${lotteryId}, '3ኛ ዕጣ', 'መዝሙረ ዳዊት እና ነጠላ', 'የግዕዝ መዝሙረ ዳዊትና ነጠላ ጋር', 1, '/ነጠላ.png|/ዳዊት.png', 3),
-      (${lotteryId}, '4ኛ ዕጣ', 'የጽልመቱ ጥላ (መጽሐፍ)', 'ልዩ መንፈሳዊ መጽሐፍ', 1, '/የጽልመቱ ጥላ.png', 4),
+      (${lotteryId}, '1ኛ ዕጣ', 'HP EliteBook ላፕቶፕ', '10th Generation • Intel® Core™ i7 • 16 GB RAM • 512 GB SSD', 1, '/pc.png', 1),
+      (${lotteryId}, '2ኛ ዕጣ', 'የመዝሙር ክራር (ዘመናዊ የዝምሬ ክራር)', 'ጥራት ያለው የመዝሙር እና የባህል ክራር', 1, '/ክራር.png', 2),
+      (${lotteryId}, '3ኛ ዕጣ', 'መዝሙረ ዳዊት እና ነጠላ', 'የግዕዝ መዝሙረ ዳዊት ከጥራት ባለው ነጠላ ጋር', 1, '/ነጠላ.png|/ዳዊት.png', 3),
+      (${lotteryId}, '4ኛ ዕጣ', 'የጽልመቱ ጥላ (መጽሐፍ)', 'በወንድም እፎይ የተጻፈ መጽሐፍ', 1, '/የጽልመቱ ጥላ.png', 4),
       (${lotteryId}, '5ኛ ዕጣ', 'ቅዱስ ጳውሎስ (መጽሐፍ)', 'በዲያቆን አቤል ካሣሁን የተዘጋጀ መጽሐፍ', 1, '/ቅዱስ ጳውሎስ.png', 5)
     `;
   }
